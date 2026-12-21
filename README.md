@@ -155,13 +155,13 @@ Every tree goes through the same 5 steps. Do one tree fully, test it, commit it,
 1. **Model** — model the tree in Blender following the art rules in section 2 (slightly low-poly like the in-game screenshot, shared 32-color palette, origin at base center, 1 unit = 1 stud). Export as FBX and import it into Studio. If Blender stalls on a tree, build that tree in Studio with parts as a placeholder and replace it later.
 2. **Wire it up** — health, price, and spawn location as attributes on the model. The first tree (Pine small) also builds the shared chop system; later trees reuse it, they don't rebuild it.
 3. **Place it** — put copies in the right area of the map (near spawn for now if that area doesn't exist yet).
-4. **Test it** — chop it down in Play mode. It should shake on hits, fall at 0 health, drop a log, and respawn after 60 seconds.
+4. **Test it** — chop it down in Play mode. It should shake on hits, fall at 0 health, split into log pieces, and respawn after 60 seconds.
 5. **Commit it** — save the place, commit the scripts/models to this repo with the tree name in the commit message (e.g. `Add Pine small tree + chop system`).
 
 ### The shared chop system (built with Pine small, reused by all)
 - An Axe tool in StarterPack. Clicking a tree removes 1 health.
 - Tree shakes a little on each hit.
-- At 0 health: tree falls over, drops 1 log the player can pick up, tree respawns after 60 seconds.
+- At 0 health: tree falls over and splits into 3-4 log pieces the player can pick up and load onto a truck — pieces sized to fit a truck bed, each worth its share of the tree's price. Tree respawns after 60 seconds.
 - Health and price live in attributes on each tree model, so a new tree is just a new model with different numbers.
 - Wind sway: leaves and branches sway gently in the wind — a shared sway script built with Pine (small) that every tree reuses (subtle sine-based movement on the canopy, never still).
 
@@ -185,13 +185,13 @@ In my open Roblox Studio place (Lumber Game), build the Pine (small) tree and th
 
 Tree: Pine (small) — the starter tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Small conifer of stacked soft cones, dark green, about 6 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 8 hits to chop down. Sale price (placeholder): $120 per log.
+- Health: 8 hits to chop down. Sale price (placeholder): $120 for the whole tree, split across its log pieces.
 - Place 5 small Pines in the forest near the yard. Name each model "PineSmallTree" and put them in a folder called "Trees" in Workspace.
 
 Chop system (build this once, every later tree will reuse it):
 - Give me an Axe tool in StarterPack. Clicking a tree with the axe removes 1 health.
 - Show the tree shaking a little on each hit.
-- At 0 health the tree falls over, drops 1 log the player can pick up, and the tree respawns after 60 seconds.
+- At 0 health the tree falls over and splits into 3-4 log pieces the player can pick up and load onto a truck — pieces sized to fit a truck bed, each worth its share of the tree's price. The tree respawns after 60 seconds.
 - Store each tree's health and price in attributes on the model, so later trees just change the numbers.
 - Wind sway: build the shared wind sway with this tree too — leaves and branches sway gently in the wind (subtle sine-based movement on the canopy). Every later tree reuses it.
 
@@ -205,10 +205,10 @@ In my open Roblox Studio place (Lumber Game), build the Oak tree. Do ONLY this t
 
 Tree: Oak.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Brown trunk, about 8 studs tall, with a round green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 12 hits to chop down. Sale price (placeholder): $145 per log.
+- Health: 12 hits to chop down. Sale price (placeholder): $145 for the whole tree, split across its log pieces.
 - Place 5 Oak trees near the spawn area. Name each model "OakTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 3 — Birch
@@ -218,10 +218,10 @@ In my open Roblox Studio place (Lumber Game), build the Birch tree. Do ONLY this
 
 Tree: Birch.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. White trunk with thin black stripes, about 10 studs tall, with a light green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 22 hits to chop down. Sale price (placeholder): $193 per log.
+- Health: 22 hits to chop down. Sale price (placeholder): $193 for the whole tree, split across its log pieces.
 - Place 5 Birch trees near the spawn area. Name each model "BirchTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 4 — Dead Snag
@@ -231,10 +231,10 @@ In my open Roblox Studio place (Lumber Game), build the Dead Snag tree. Do ONLY 
 
 Tree: Dead Snag.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Bare grey dead trunk with a few bare branches and no leaves, about 8 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 6 hits to chop down. Sale price (placeholder): $90 per log.
+- Health: 6 hits to chop down. Sale price (placeholder): $90 for the whole tree, split across its log pieces.
 - Place 4 Dead Snags in scattered dead patches around the map. Name each model "DeadSnagTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 5 — Pine (medium)
@@ -244,10 +244,10 @@ In my open Roblox Studio place (Lumber Game), build the Pine (medium) tree. Do O
 
 Tree: Pine (medium).
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Medium conifer of stacked soft cones, dark green, about 10 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 15 hits to chop down. Sale price (placeholder): $200 per log.
+- Health: 15 hits to chop down. Sale price (placeholder): $200 for the whole tree, split across its log pieces.
 - Place 5 medium Pines in the deeper forest. Name each model "PineMediumTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 6 — Cedar
@@ -257,10 +257,10 @@ In my open Roblox Studio place (Lumber Game), build the Cedar tree. Do ONLY this
 
 Tree: Cedar.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Tall straight brown trunk, about 13 studs tall, with blue-green foliage. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 30 hits to chop down. Sale price (placeholder): $260 per log.
+- Health: 30 hits to chop down. Sale price (placeholder): $260 for the whole tree, split across its log pieces.
 - Place 4 Cedar trees in the mid forest area (near spawn for now if that area doesn't exist yet). Name each model "CedarTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 7 — Sakura
@@ -270,10 +270,10 @@ In my open Roblox Studio place (Lumber Game), build the Sakura tree. Do ONLY thi
 
 Tree: Sakura.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Brown trunk, about 9 studs tall, with a pink blossom canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 38 hits to chop down. Sale price (placeholder): $286 per log.
+- Health: 38 hits to chop down. Sale price (placeholder): $286 for the whole tree, split across its log pieces.
 - Place 4 Sakura trees around the map. Name each model "SakuraTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 8 — Ash
@@ -283,10 +283,10 @@ In my open Roblox Studio place (Lumber Game), build the Ash tree. Do ONLY this t
 
 Tree: Ash — a deep forest tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Tall, straight brown-grey trunk, about 14 studs tall, with a grey-green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 45 hits to chop down. Sale price (placeholder): $352 per log.
+- Health: 45 hits to chop down. Sale price (placeholder): $352 for the whole tree, split across its log pieces.
 - Place 4 Ash trees in the deep forest area (near spawn for now if that area doesn't exist yet). Name each model "AshTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 9 — Shumard Oak
@@ -296,10 +296,10 @@ In my open Roblox Studio place (Lumber Game), build the Shumard Oak tree. Do ONL
 
 Tree: Shumard Oak.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Darker brown trunk than Oak, about 10 studs tall, with a big dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 23 hits to chop down. Sale price (placeholder): $237 per log.
+- Health: 23 hits to chop down. Sale price (placeholder): $237 for the whole tree, split across its log pieces.
 - Place 4 Shumard Oak trees in the meadow area (near spawn for now if that area doesn't exist yet). Name each model "ShumardOakTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 10 — Pine (large)
@@ -309,10 +309,10 @@ In my open Roblox Studio place (Lumber Game), build the Pine (large) tree. Do ON
 
 Tree: Pine (large).
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Large conifer of stacked soft cones, dark green, about 15 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 25 hits to chop down. Sale price (placeholder): $320 per log.
+- Health: 25 hits to chop down. Sale price (placeholder): $320 for the whole tree, split across its log pieces.
 - Place 4 large Pines in the far forest. Name each model "PineLargeTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 11 — Amur Cork
@@ -322,10 +322,10 @@ In my open Roblox Studio place (Lumber Game), build the Amur Cork tree. Do ONLY 
 
 Tree: Amur Cork — a rare spawn.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Thick corky brown bark trunk, about 9 studs tall, with sparse light-green leaves. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 49 hits to chop down. Sale price (placeholder): $370 per log.
+- Health: 49 hits to chop down. Sale price (placeholder): $370 for the whole tree, split across its log pieces.
 - Place only 2 Amur Cork trees, spread out around the map. Name each model "AmurCorkTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 12 — Osakazuki
@@ -335,10 +335,10 @@ In my open Roblox Studio place (Lumber Game), build the Osakazuki tree. Do ONLY 
 
 Tree: Osakazuki — a high-ground maple.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Brown trunk, about 9 studs tall, with a red/orange maple-like leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 65 hits to chop down. Sale price (placeholder): $429 per log.
+- Health: 65 hits to chop down. Sale price (placeholder): $429 for the whole tree, split across its log pieces.
 - Place 4 Osakazuki trees on high ground (near spawn for now if that area doesn't exist yet). Name each model "OsakazukiTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 13 — Hardwood
@@ -348,10 +348,10 @@ In my open Roblox Studio place (Lumber Game), build the Hardwood tree. Do ONLY t
 
 Tree: Hardwood — a cave tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Very thick dark-brown trunk, about 12 studs tall, with a dense dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 68 hits to chop down. Sale price (placeholder): $440 per log.
+- Health: 68 hits to chop down. Sale price (placeholder): $440 for the whole tree, split across its log pieces.
 - Place 4 Hardwood trees in the cave area (near spawn for now if that area doesn't exist yet). Name each model "HardwoodTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 14 — Jacaranda
@@ -361,10 +361,10 @@ In my open Roblox Studio place (Lumber Game), build the Jacaranda tree. Do ONLY 
 
 Tree: Jacaranda — the rare purple tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Brown trunk, about 10 studs tall, with a purple flower canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 42 hits to chop down. Sale price (placeholder): $578 per log.
+- Health: 42 hits to chop down. Sale price (placeholder): $578 for the whole tree, split across its log pieces.
 - Place 3 Jacaranda trees spread out around the map. Name each model "JacarandaTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 15 — Redwood
@@ -374,10 +374,10 @@ In my open Roblox Studio place (Lumber Game), build the Redwood tree. Do ONLY th
 
 Tree: Redwood — a late-game biome tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Giant reddish-brown trunk, about 20 studs tall and 3 studs thick, with a huge green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 150 hits to chop down. Sale price (placeholder): $1,500 per log.
+- Health: 150 hits to chop down. Sale price (placeholder): $1,500 for the whole tree, split across its log pieces.
 - Place 3 Redwood trees in the far forest late-game biome (near spawn for now if that area doesn't exist yet). Name each model "RedwoodTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 16 — Golden
@@ -387,10 +387,10 @@ In my open Roblox Studio place (Lumber Game), build the Golden tree. Do ONLY thi
 
 Tree: Golden — a rare tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Gold trunk and gold leaf canopy, about 10 studs tall. Add a small sparkle/glow effect if it's easy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 240 hits to chop down. Sale price (placeholder): $1,999 per log.
+- Health: 240 hits to chop down. Sale price (placeholder): $1,999 for the whole tree, split across its log pieces.
 - Place only 1 Golden tree, far from spawn. Name the model "GoldenTree" and put it in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### 17 — Overwood
@@ -400,10 +400,10 @@ In my open Roblox Studio place (Lumber Game), build the Overwood tree. Do ONLY t
 
 Tree: Overwood — the endgame tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Huge dark trunk, about 18 studs tall and 3 studs thick, with a massive dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 455 hits to chop down. Sale price (placeholder): $3,300 per log.
+- Health: 455 hits to chop down. Sale price (placeholder): $3,300 for the whole tree, split across its log pieces.
 - Place only 1 Overwood tree, in the cave area (near spawn for now if that area doesn't exist yet). Name the model "OverwoodTree" and put it in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ### Variants — Lightning Struck (after the normal trees)
@@ -424,10 +424,10 @@ In my open Roblox Studio place (Lumber Game), build the Ghost Tree. Do ONLY this
 
 Tree: Ghost Tree — Halloween event tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Pale white trunk and see-through white leaves, about 10 studs tall, with a soft glow. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 30 hits to chop down. Sale price (placeholder): $420 per log.
+- Health: 30 hits to chop down. Sale price (placeholder): $420 for the whole tree, split across its log pieces.
 - Place 3 Ghost Trees around the map. Name each model "GhostTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ```
@@ -435,10 +435,10 @@ In my open Roblox Studio place (Lumber Game), build the Bonewood tree. Do ONLY t
 
 Tree: Bonewood — Halloween event tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. White trunk with bare white branches and no leaves, about 9 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 87 hits to chop down. Sale price (placeholder): $340 per log.
+- Health: 87 hits to chop down. Sale price (placeholder): $340 for the whole tree, split across its log pieces.
 - Place 3 Bonewood trees around the map. Name each model "BonewoodTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
 
 ```
@@ -446,8 +446,8 @@ In my open Roblox Studio place (Lumber Game), build the Veinwood tree. Do ONLY t
 
 Tree: Veinwood — Halloween event tree.
 - Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Dark trunk with glowing red veins, about 12 studs tall, with dark-red leaves. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 205 hits to chop down. Sale price (placeholder): $720 per log.
+- Health: 205 hits to chop down. Sale price (placeholder): $720 for the whole tree, split across its log pieces.
 - Place 2 Veinwood trees around the map. Name each model "VeinwoodTree" and put them in the "Trees" folder in Workspace.
 
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, drops a log, respawns, and sways in the wind like Pine does.
+Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
