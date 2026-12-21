@@ -13,6 +13,7 @@ A low-poly Roblox logging, sawmill, and tycoon game inspired by Lumber Inc, comb
 ## 2. Art Direction & Blender Pipeline
 
 - Style: Crisp, flat-shaded low-poly similar to Lumber Inc — chunky silhouettes, clean bevels, bright earthy greens, warm bark browns, hazard yellows, and muted industrial grays.
+- Reference style: the tree pack images in `Assets/reference/` — canopies are faceted low-poly blobs (icosphere-style, not cubes), trunks are tapered cylinders, slightly bent, with a few small branches. Muted greens for leaves, warm browns for bark. Seasonal variants just swap the leaf colour (green, orange, red, yellow, snowy white). Match this look for every tree.
 - Scale: 1 Blender unit = 1 Roblox stud.
 - Shading: Flat-shaded faces using a single shared 32-color palette PNG (`blender/palette.png`) so all assets share 1 material per pack for optimal Roblox performance.
 - Origin & Pivot Rules:
@@ -28,6 +29,7 @@ A low-poly Roblox logging, sawmill, and tycoon game inspired by Lumber Inc, comb
 
 - `README.md` — this file: game design, asset list, build process, and Claude prompts.
 - `Assets/` — imported tree/vehicle/machine models and `.fbx` files.
+- `Assets/reference/` — low-poly tree reference images (style target for every tree) and Studio screenshots.
 - `blender/` — `.blend` source files and the shared `palette.png`.
 - `src/` — Luau scripts (chop system, sawmill machines, saving).
 
@@ -150,7 +152,7 @@ Save a single versioned player table:
 
 Every tree goes through the same 5 steps. Do one tree fully, test it, commit it, then move to the next. Don't start the next tree until the current one works in-game.
 
-1. **Model** — model the tree in Blender following the art rules in section 2 (flat-shaded low-poly, shared 32-color palette, origin at base center, 1 unit = 1 stud). Export as FBX and import it into Studio. If Blender stalls on a tree, build that tree in Studio with parts as a placeholder and replace it later.
+1. **Model** — model the tree in Blender following the art rules in section 2 (flat-shaded low-poly, faceted like the reference images in Assets/reference/, shared 32-color palette, origin at base center, 1 unit = 1 stud). Export as FBX and import it into Studio. If Blender stalls on a tree, build that tree in Studio with parts as a placeholder and replace it later.
 2. **Wire it up** — health, price, and spawn location as attributes on the model. The first tree (Pine small) also builds the shared chop system; later trees reuse it, they don't rebuild it.
 3. **Place it** — put copies in the right area of the map (near spawn for now if that area doesn't exist yet).
 4. **Test it** — chop it down in Play mode. It should shake on hits, fall at 0 health, drop a log, and respawn after 60 seconds.
@@ -181,7 +183,7 @@ Paste these into **Claude Desktop** (the one connected to Roblox Studio). Do one
 In my open Roblox Studio place (Lumber Game), build the Pine (small) tree and the shared tree-chopping system. Do ONLY this tree, nothing else.
 
 Tree: Pine (small) — the starter tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Small dark-green conifer, about 6 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Small conifer of stacked faceted cones, dark green, about 6 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 8 hits to chop down. Sale price (placeholder): $120 per log.
 - Place 5 small Pines in the forest near the yard. Name each model "PineSmallTree" and put them in a folder called "Trees" in Workspace.
 
@@ -200,7 +202,7 @@ Model it in Blender with the palette if you can; if Blender stalls, build it in 
 In my open Roblox Studio place (Lumber Game), build the Oak tree. Do ONLY this tree, nothing else.
 
 Tree: Oak.
-- Look: low-poly, flat-shaded, matching the repo art style. Brown trunk, about 8 studs tall, with a round green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Brown trunk, about 8 studs tall, with a round green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 12 hits to chop down. Sale price (placeholder): $145 per log.
 - Place 5 Oak trees near the spawn area. Name each model "OakTree" and put them in the "Trees" folder in Workspace.
 
@@ -213,7 +215,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Birch tree. Do ONLY this tree, nothing else.
 
 Tree: Birch.
-- Look: low-poly, flat-shaded, matching the repo art style. White trunk with thin black stripes, about 10 studs tall, with a light green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). White trunk with thin black stripes, about 10 studs tall, with a light green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 22 hits to chop down. Sale price (placeholder): $193 per log.
 - Place 5 Birch trees near the spawn area. Name each model "BirchTree" and put them in the "Trees" folder in Workspace.
 
@@ -226,7 +228,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Dead Snag tree. Do ONLY this tree, nothing else.
 
 Tree: Dead Snag.
-- Look: low-poly, flat-shaded, matching the repo art style. Bare grey dead trunk with a few bare branches and no leaves, about 8 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Bare grey dead trunk with a few bare branches and no leaves, about 8 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 6 hits to chop down. Sale price (placeholder): $90 per log.
 - Place 4 Dead Snags in scattered dead patches around the map. Name each model "DeadSnagTree" and put them in the "Trees" folder in Workspace.
 
@@ -239,7 +241,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Pine (medium) tree. Do ONLY this tree, nothing else.
 
 Tree: Pine (medium).
-- Look: low-poly, flat-shaded, matching the repo art style. Medium dark-green conifer, about 10 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Medium conifer of stacked faceted cones, dark green, about 10 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 15 hits to chop down. Sale price (placeholder): $200 per log.
 - Place 5 medium Pines in the deeper forest. Name each model "PineMediumTree" and put them in the "Trees" folder in Workspace.
 
@@ -252,7 +254,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Cedar tree. Do ONLY this tree, nothing else.
 
 Tree: Cedar.
-- Look: low-poly, flat-shaded, matching the repo art style. Tall straight brown trunk, about 13 studs tall, with blue-green foliage. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Tall straight brown trunk, about 13 studs tall, with blue-green foliage. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 30 hits to chop down. Sale price (placeholder): $260 per log.
 - Place 4 Cedar trees in the mid forest area (near spawn for now if that area doesn't exist yet). Name each model "CedarTree" and put them in the "Trees" folder in Workspace.
 
@@ -265,7 +267,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Sakura tree. Do ONLY this tree, nothing else.
 
 Tree: Sakura.
-- Look: low-poly, flat-shaded, matching the repo art style. Brown trunk, about 9 studs tall, with a pink blossom canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Brown trunk, about 9 studs tall, with a pink blossom canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 38 hits to chop down. Sale price (placeholder): $286 per log.
 - Place 4 Sakura trees around the map. Name each model "SakuraTree" and put them in the "Trees" folder in Workspace.
 
@@ -278,7 +280,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Ash tree. Do ONLY this tree, nothing else.
 
 Tree: Ash — a deep forest tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Tall, straight brown-grey trunk, about 14 studs tall, with a grey-green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Tall, straight brown-grey trunk, about 14 studs tall, with a grey-green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 45 hits to chop down. Sale price (placeholder): $352 per log.
 - Place 4 Ash trees in the deep forest area (near spawn for now if that area doesn't exist yet). Name each model "AshTree" and put them in the "Trees" folder in Workspace.
 
@@ -291,7 +293,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Shumard Oak tree. Do ONLY this tree, nothing else.
 
 Tree: Shumard Oak.
-- Look: low-poly, flat-shaded, matching the repo art style. Darker brown trunk than Oak, about 10 studs tall, with a big dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Darker brown trunk than Oak, about 10 studs tall, with a big dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 23 hits to chop down. Sale price (placeholder): $237 per log.
 - Place 4 Shumard Oak trees in the meadow area (near spawn for now if that area doesn't exist yet). Name each model "ShumardOakTree" and put them in the "Trees" folder in Workspace.
 
@@ -304,7 +306,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Pine (large) tree. Do ONLY this tree, nothing else.
 
 Tree: Pine (large).
-- Look: low-poly, flat-shaded, matching the repo art style. Large dark-green conifer, about 15 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Large conifer of stacked faceted cones, dark green, about 15 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 25 hits to chop down. Sale price (placeholder): $320 per log.
 - Place 4 large Pines in the far forest. Name each model "PineLargeTree" and put them in the "Trees" folder in Workspace.
 
@@ -317,7 +319,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Amur Cork tree. Do ONLY this tree, nothing else.
 
 Tree: Amur Cork — a rare spawn.
-- Look: low-poly, flat-shaded, matching the repo art style. Thick corky brown bark trunk, about 9 studs tall, with sparse light-green leaves. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Thick corky brown bark trunk, about 9 studs tall, with sparse light-green leaves. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 49 hits to chop down. Sale price (placeholder): $370 per log.
 - Place only 2 Amur Cork trees, spread out around the map. Name each model "AmurCorkTree" and put them in the "Trees" folder in Workspace.
 
@@ -330,7 +332,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Osakazuki tree. Do ONLY this tree, nothing else.
 
 Tree: Osakazuki — a high-ground maple.
-- Look: low-poly, flat-shaded, matching the repo art style. Brown trunk, about 9 studs tall, with a red/orange maple-like leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Brown trunk, about 9 studs tall, with a red/orange maple-like leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 65 hits to chop down. Sale price (placeholder): $429 per log.
 - Place 4 Osakazuki trees on high ground (near spawn for now if that area doesn't exist yet). Name each model "OsakazukiTree" and put them in the "Trees" folder in Workspace.
 
@@ -343,7 +345,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Hardwood tree. Do ONLY this tree, nothing else.
 
 Tree: Hardwood — a cave tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Very thick dark-brown trunk, about 12 studs tall, with a dense dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Very thick dark-brown trunk, about 12 studs tall, with a dense dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 68 hits to chop down. Sale price (placeholder): $440 per log.
 - Place 4 Hardwood trees in the cave area (near spawn for now if that area doesn't exist yet). Name each model "HardwoodTree" and put them in the "Trees" folder in Workspace.
 
@@ -356,7 +358,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Jacaranda tree. Do ONLY this tree, nothing else.
 
 Tree: Jacaranda — the rare purple tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Brown trunk, about 10 studs tall, with a purple flower canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Brown trunk, about 10 studs tall, with a purple flower canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 42 hits to chop down. Sale price (placeholder): $578 per log.
 - Place 3 Jacaranda trees spread out around the map. Name each model "JacarandaTree" and put them in the "Trees" folder in Workspace.
 
@@ -369,7 +371,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Redwood tree. Do ONLY this tree, nothing else.
 
 Tree: Redwood — a late-game biome tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Giant reddish-brown trunk, about 20 studs tall and 3 studs thick, with a huge green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Giant reddish-brown trunk, about 20 studs tall and 3 studs thick, with a huge green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 150 hits to chop down. Sale price (placeholder): $1,500 per log.
 - Place 3 Redwood trees in the far forest late-game biome (near spawn for now if that area doesn't exist yet). Name each model "RedwoodTree" and put them in the "Trees" folder in Workspace.
 
@@ -382,7 +384,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Golden tree. Do ONLY this tree, nothing else.
 
 Tree: Golden — a rare tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Gold trunk and gold leaf canopy, about 10 studs tall. Add a small sparkle/glow effect if it's easy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Gold trunk and gold leaf canopy, about 10 studs tall. Add a small sparkle/glow effect if it's easy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 240 hits to chop down. Sale price (placeholder): $1,999 per log.
 - Place only 1 Golden tree, far from spawn. Name the model "GoldenTree" and put it in the "Trees" folder in Workspace.
 
@@ -395,7 +397,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Overwood tree. Do ONLY this tree, nothing else.
 
 Tree: Overwood — the endgame tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Huge dark trunk, about 18 studs tall and 3 studs thick, with a massive dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Huge dark trunk, about 18 studs tall and 3 studs thick, with a massive dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 455 hits to chop down. Sale price (placeholder): $3,300 per log.
 - Place only 1 Overwood tree, in the cave area (near spawn for now if that area doesn't exist yet). Name the model "OverwoodTree" and put it in the "Trees" folder in Workspace.
 
@@ -419,7 +421,7 @@ In my open Roblox Studio place (Lumber Game), add the Lightning Struck variant. 
 In my open Roblox Studio place (Lumber Game), build the Ghost Tree. Do ONLY this tree, nothing else.
 
 Tree: Ghost Tree — Halloween event tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Pale white trunk and see-through white leaves, about 10 studs tall, with a soft glow. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Pale white trunk and see-through white leaves, about 10 studs tall, with a soft glow. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 30 hits to chop down. Sale price (placeholder): $420 per log.
 - Place 3 Ghost Trees around the map. Name each model "GhostTree" and put them in the "Trees" folder in Workspace.
 
@@ -430,7 +432,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Bonewood tree. Do ONLY this tree, nothing else.
 
 Tree: Bonewood — Halloween event tree.
-- Look: low-poly, flat-shaded, matching the repo art style. White trunk with bare white branches and no leaves, about 9 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). White trunk with bare white branches and no leaves, about 9 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 87 hits to chop down. Sale price (placeholder): $340 per log.
 - Place 3 Bonewood trees around the map. Name each model "BonewoodTree" and put them in the "Trees" folder in Workspace.
 
@@ -441,7 +443,7 @@ Use the chop system we already built for Pine (small). Do NOT rebuild it — jus
 In my open Roblox Studio place (Lumber Game), build the Veinwood tree. Do ONLY this tree, nothing else.
 
 Tree: Veinwood — Halloween event tree.
-- Look: low-poly, flat-shaded, matching the repo art style. Dark trunk with glowing red veins, about 12 studs tall, with dark-red leaves. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
+- Look: low-poly, flat-shaded, faceted style like the reference images in Assets/reference/ (canopy of overlapping faceted blobs, tapered slightly-bent trunk). Dark trunk with glowing red veins, about 12 studs tall, with dark-red leaves. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
 - Health: 205 hits to chop down. Sale price (placeholder): $720 per log.
 - Place 2 Veinwood trees around the map. Name each model "VeinwoodTree" and put them in the "Trees" folder in Workspace.
 
