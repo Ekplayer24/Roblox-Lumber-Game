@@ -464,3 +464,11 @@ Tree: Veinwood — Halloween event tree.
 
 Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
 ```
+
+## Progress Tracker
+
+Live progress for the whole build — every tree type and variant, the map, tools, vehicles, gamepass items, and Studio work, with statuses, files, preview screenshots, and a daily log of what was done each day:
+
+[TimberWorks — Progress Tracker](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
+
+The sheet is link-only (anyone with the link can view). It is updated with the 12pm and 9pm daily progress reports.
