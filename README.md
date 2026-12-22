@@ -29,6 +29,7 @@ A low-poly Roblox logging, sawmill, and tycoon game inspired by Lumber Inc, comb
 
 - `README.md` — this file: game design, asset list, build process, and Claude prompts.
 - `Assets/` — imported tree/vehicle/machine models and `.fbx` files.
+- `Assets/Trees/` — tree models, one subfolder per tree type (e.g. `PineSmall/`, `Oak/`, `Birch/`), each holding that type's base model, its shape variants, its Winter seasonal version, and its `previews/` (including `previews/small/` JPEGs). The shared 32-color `palette.png` stays at the top of `Assets/Trees/` — nothing loose at the top level.
 - `Assets/reference/` — tree reference images (style target for every tree, including `tree-ingame.png`, the main style reference) and Studio screenshots.
 - `blender/` — `.blend` source files and the shared `palette.png`.
 - `src/` — Luau scripts (chop system, sawmill machines, saving).
@@ -74,6 +75,18 @@ Build order — one at a time, in this order: Pine (small), Oak, Birch, Dead Sna
 | Veinwood | $720 | 205 | Halloween | Dark trunk with glowing red veins |
 
 Wood Stages: Tree Stump, Raw Unbarked Log, Debarked Log, Rough Cant, Cut Planks, Sanded Planks, Finished Lumber Pallet (wrapped/strapped).
+
+#### Seasonal trees
+
+Trees change with the real-world seasons.
+
+- **Modeling phase:** build a Winter version (snow on the canopy and branches) for each tree type, as a seasonal variant of the base shape — one per type, not per shape-variant. Do NOT multiply the 7 shape variants by seasons.
+- **Studio-phase system (not built yet):** the game reads the real date and swaps the trees — winter shows the snowy Winter versions, spring/summer/fall recolor the leaves (spring = fresh light green, blossoms on some types; summer = lush green; fall = orange/red/yellow). Wire this up in the Studio phase.
+- **Map:** the map is built to look right in winter too — snow on the ground and trees when the season changes.
+
+#### Shape variants (per tree type)
+
+Every tree type gets 7 variants total (base = variant 1): Standard, Small, Tall, Curved (leaning/bent trunk), Wide (broad canopy — the slightly-wider version), Sparse (thin canopy), Twin (forked/double trunk). Dead Snag adapts to: Standard, Short, Tall, Leaning, Broken Top, Forked, Burnt. Base/Standard trees keep their current width — wider is only the Wide variant. All variants use the shared 32-color palette, 1 unit = 1 stud, origin at base center, separate trunk/canopy meshes. Style rules carried through every variant: vibrant saturated greens and browns, clean natural birch bark lines (thin, short, irregular dashes), and visible wood (trunk/branch structure showing through) on big-canopy trees.
 
 Environment Props: Rocks, boulders, bushes, wild grass tufts, dirt tire tracks, wooden fences, warning cones, floodlights, fuel barrels.
 
