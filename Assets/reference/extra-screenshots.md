@@ -22,3 +22,19 @@ Batch of 11 reference shots from Eknoor. Saved in this folder and copied to the 
 ## Game rules visible in the shots
 - Truck bed has a Volume capacity (140/320 in the shot) — logs fill volume; the bed takes a few logs plus straps.
 - Logs are strapped in with yellow straps when loaded.
+
+## Driving / HUD — Dec 22, 2026 ~9:28pm (2 screenshots, `reference/map/`)
+
+- `map-tunnel-drive.png`: truck driving through a dark tunnel/cave with
+  hanging vines/leaves overhead, bushes, snow on the ground. Top HUD: cash
+  12.4k, TIME 03:45 PM, weather (snow) icons, ship/train progress 24/50.
+  Bottom: vehicle controls (L lights, G doors, Shift boost, H honk, V, R),
+  speed 0 mph, Volume 0/320, BOOST bar 93%. Minimap bottom-right with
+  coordinates.
+- `map-tunnel-exit-forest.png`: truck exiting the tunnel into a snowy
+  forest clearing — pale trees, mushrooms, bushes, fog. Same HUD layout:
+  12.4k, TIME 04:00 PM, 24/50, 0 mph, Volume 0/320, BOOST 86%.
+  Minimap X: 3960 Y: 5141.
+- HUD layout reference for the Studio phase: top bar (cash, in-game time,
+  weather, ship progress), bottom-center vehicle controls + speed +
+  Volume + BOOST, minimap bottom-right with X/Y coordinates.
