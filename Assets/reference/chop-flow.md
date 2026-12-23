@@ -1,4 +1,4 @@
-# Chop flow — Lumber INC reference (Eknoor's screenshots, Dec 22, 2026)
+# Chop flow — Lumber INC reference (ekplayer's screenshots, Dec 22, 2026)
 
 How chopping works in the game, from his screenshots. Modeling must support this flow (Studio-phase systems later; the MODELS must be built so the flow works).
 

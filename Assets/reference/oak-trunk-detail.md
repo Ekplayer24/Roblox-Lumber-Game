@@ -1,11 +1,11 @@
 # Oak trunk detail — Lumber INC reference (Dec 22, 2026)
 
-Eknoor's reference screenshot: Lumber INC in-game trunks, red-circled. Oak trunks
+ekplayer's reference screenshot: Lumber INC in-game trunks, red-circled. Oak trunks
 (and wood detail generally) should look like this.
 
 ## Files
 
-- `lumber-inc-oak-trunk-reference.png` — full screenshot as sent by Eknoor
+- `lumber-inc-oak-trunk-reference.png` — full screenshot as sent by ekplayer
 - `oak-trunk-detail-center.png` — close crop of the centre trunk (big red circle)
 - `oak-trunk-detail-left-base.png` — close crop of the left trunk base (lower-left circle)
 
@@ -41,6 +41,6 @@ matching the Lumber INC style.
 - Keep it flat-shaded / faceted. Warm medium brown from the shared palette.
 - Base = thickest point, tapering slightly upward.
 - Same segmented treatment on the main branches where they join the trunk.
-- This is the trunk-detail style Eknoor pointed at — apply to Oak first; the
+- This is the trunk-detail style ekplayer pointed at — apply to Oak first; the
   lighter scratch/mark texture he asked for on Pine small / Pine medium is a
   separate, subtler treatment, not this.

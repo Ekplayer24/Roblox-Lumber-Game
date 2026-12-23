@@ -1,6 +1,6 @@
 # Extra Lumber INC screenshots — Dec 22, 2026 ~11:49am
 
-Batch of 11 reference shots from Eknoor. Saved in this folder and copied to the laptop clone's Assets/reference/.
+Batch of 11 reference shots from ekplayer. Saved in this folder and copied to the laptop clone's Assets/reference/.
 
 ## Trees
 - `birch-closeup.png` — Birch close-up: white trunk with thin black marks, pale mint fluffy canopy. Matches the birch style target.

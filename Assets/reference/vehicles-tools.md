@@ -1,4 +1,4 @@
-# Vehicles & tools — Lumber INC reference (Eknoor's screenshots, Dec 22, 2026)
+# Vehicles & tools — Lumber INC reference (ekplayer's screenshots, Dec 22, 2026)
 
 25 screenshots, saved in `reference/vehicles/`, `reference/tools/`, plus map/logo shots in `reference/`. All values below are LUMBER INC's — reference only. Our game's prices/stats get tuned later; modeling prompts still say no values/prices yet.
 
