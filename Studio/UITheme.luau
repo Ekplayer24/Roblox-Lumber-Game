@@ -50,7 +50,12 @@ UITheme.Light = {
 
 -- Default: Dark (ekplayer's second screenshot; toggle in Settings switches all UIs).
 UITheme.Current = "Dark"
-UITheme.Changed = Instance.new("BindableEvent")
+
+-- FIX Dec 23 ~8:33pm: Changed must be connectable. The BindableEvent itself
+-- has no :Connect — only its .Event signal does. Keep the event internal,
+-- expose .Event as Changed, and have Set fire the internal event.
+local changedEvent = Instance.new("BindableEvent")
+UITheme.Changed = changedEvent.Event
 
 function UITheme.Get()
 	return UITheme[UITheme.Current]
@@ -61,7 +66,7 @@ function UITheme.Set(name)
 		return
 	end
 	UITheme.Current = name
-	UITheme.Changed:Fire(name)
+	changedEvent:Fire(name)
 end
 
 function UITheme.Toggle()
