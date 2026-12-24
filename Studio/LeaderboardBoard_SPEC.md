@@ -6,6 +6,42 @@ tree models). This board is a MODEL, not a script. The leaderboard UI itself
 lives in `Leaderboard.client.luau` and gets attached to the board's front face
 as a SurfaceGui in the Studio wiring phase.
 
+## REBUILD — Dec 24 ~12:59pm (ekplayer: "recreate this exact thing both the podium and leaderboard")
+
+**Rev #3 is SUPERSEDED — its look (narrower/rounder/Fredoka One, wood + navy)
+is REPLACED.** Rebuild the leaderboard board + podium AND the donation board to
+exactly match the thumbnail `Assets/reference/leaderboard/leaderboard-podium-global.png`
+(GLOBAL LEADERBOARD thumbnail, re-sent Dec 24 ~12:59pm). Same design for both
+boards; podium is leaderboard-only (money-only rule unchanged — NO podium on
+the donation board).
+
+- **Board:** light tan/beige wood, horizontal top log beam, blue X brace at the
+  top-right corner, green header text, #1/#2/#3 rows with gold/silver/bronze
+  rank chips + names + values on the light tan panel, log side posts.
+  Leaderboard header reads **"TOP CASH"** (as in the image); donation board
+  header reads **"TOP DONATED"** in the same green style. Front face stays
+  FLAT for the SurfaceGui.
+- **Podium:** three pedestals — centre tallest gold/tan with diamond gems,
+  left shorter light blue/grey with gems, right shorter tan/peach with gems.
+  Avatars sit on top in the Studio phase; modeling only builds the pedestals.
+- **DON'T (ekplayer, Dec 24 ~1:04pm):** he sent the Lumber INC in-game
+  leaderboards screenshot (three big dark boards — Most Play Time /
+  RICHEST PLAYERS! / passes ad board) — "this is it in lumber inc but i
+  dont like it". Saved as
+  `Assets/reference/leaderboard/lumber-inc-leaderboards-in-game-dont-like.png`.
+  Do NOT copy that dark, cluttered three-board look. The rebuild follows ONLY
+  the GLOBAL LEADERBOARD thumbnail.
+- **Files:** rebuild IN PLACE — overwrite the existing models in
+  `Assets/Props/LeaderboardBoard/` (LeaderboardBoard.blend/.fbx + preview),
+  `Assets/Props/Podium/` (Podium.blend/.fbx + preview) and
+  `Assets/Props/DonationBoard/` (DonationBoard.blend/.fbx + preview).
+  Same deliverables as tree models; tri counts under the 20k cap; report
+  each model's width in studs and tri count.
+- **Sheet rows:** leaderboard board = row 289 (was rev #3, 6.18 studs,
+  5,050 tris, 06d2622); podium = row 290 (4.94 studs, 468 tris, ec35fdb);
+  donation board = row 236 (8.48 studs, 944 tris, ec35fdb). Update all three
+  with the new commit once rebuilt.
+
 ## What it is
 
 A wooden leaderboard board standing in the **spawn area**, where players see
