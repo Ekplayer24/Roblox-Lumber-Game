@@ -25,15 +25,15 @@ Lumber INC. **Chop. Haul. Mill. Sell.**
 > Studio-phase system specs live in `Studio/DESIGN_NOTES.md` and
 > `Studio/LeaderboardBoard_SPEC.md`.
 
-## Current status — Dec 24, 2026 ~11:55pm PT
+## Current status — Dec 25, 2026
 
-- **Sheet: 285 total / 166 Done / 58.2%.** Repo HEAD `9c86fe1` ("Remove scrapped Pallet model").
+- **Sheet: 285 total / 166 Done / 58.2%.** Repo HEAD `bc88031` ("Rebuild Donation board to exact reference; rebuild Billboard industrial").
 - **Trees are fully done — 157/157.** All 17 tree types, each with base +
   6 shape variants + snowy Winter version + Felled version, plus all 17
   felled-leaves ground batches. No tree work remains except Studio-phase
   wiring (chop system, respawn, seasons).
-- **Also done:** map props batch 1 (Pallet, Crate, Biome Signpost, Billboard, Tree Price Board, Rainbow Tree), both lamps (Street Lamp, Placeable Lamp). **Leaderboard board rebuilt Dec 24 ~9:47pm** to ekplayer's new exact reference (see §10) — 8.26 × 6.36 × 1.15 studs, 14,545 tris; the X-brace design is dead. The donation board rebuild is next.
-- **In progress right now:** the donation board rebuild to the same exact reference, then the Billboard rework (much bigger, industrial), then the buildings — Dealership, Timberline Tools, Refinery. (Modeling run started Dec 24 ~9:13pm PT on ekplayer 100.)
+- **Also done:** map props batch 1 (Pallet, Crate, Biome Signpost, Billboard, Tree Price Board, Rainbow Tree), both lamps (Street Lamp, Placeable Lamp). **Leaderboard board rebuilt Dec 24 ~9:47pm** to ekplayer's new exact reference (see §10) — 8.26 × 6.36 × 1.15 studs, 14,545 tris; the X-brace design is dead. Donation board rebuilt to the same reference (14,494 tris) and Billboard rebuilt industrial (42 × 43 × 7.39 studs, 4,820 tris).
+- **Next up:** the buildings — Dealership, Timberline Tools, Refinery.
 - **Next:** islands/terrain (rows 125–134, 207–209 — may need ekplayer's
   scale direction; if blocked on scale, ask rather than guess), then
   tools/vehicles, then the Studio phase.
@@ -475,7 +475,7 @@ stat, Donations, alongside the other three.
   the top-3 richest players' avatars on them. No podium for Hours Played,
   Trees Chopped, or Most Donated.
 - **Board design (current, Dec 24 ~9:20pm — ekplayer's exact reference, "make the leaderboard look like this Exactly this make no mistakes no differences"):** a wooden sign board — two thick log posts with rope coils top and bottom and silver bolts, a top log beam, a rounded wooden header plaque with a trophy icon + "Leaderboard" title + All Time / This Week / This Month pill tabs, a cream panel with top-10 rows (#, avatar, player name, Total Value; row 1 gold-highlighted with a crown), a bottom log beam, grey stones + grass tufts at the post bases. **NO X brace — the X-brace design (thumbnail look + Dec 24 wrap revision) is dead.** Reference: `Assets/reference/leaderboard/leaderboard-exact-reference.png`. The render must be verified against that image BEFORE committing; if it doesn't match exactly, re-run it. The podium is approved as-is and was not touched. Full spec: `Studio/LeaderboardBoard_SPEC.md`. (Earlier revisions — rev #1 log beams, rev #2 reference copies, rev #3 narrower/rounder, thumbnail X-brace — are superseded; do not rebuild them. And do NOT copy Lumber INC's in-game dark boards — ekplayer rejected that look.)
-- The leaderboard board is rebuilt to the new exact reference (Dec 24 ~9:47pm: 8.26 wide × 6.36 tall × 1.15 deep studs, 14,545 tris across 8 meshes, largest the rope at 8,408); the donation board is still to be rebuilt to the same look. The old X-brace numbers (board ~7.09 studs, 18,869 tris; donation board 18,947 tris) are dead. The podium is 11.10 studs, 4,012 tris. The leaderboard UI
+- The leaderboard board is rebuilt to the new exact reference (Dec 24 ~9:47pm: 8.26 wide × 6.36 tall × 1.15 deep studs, 14,545 tris across 8 meshes, largest the rope at 8,408); the donation board is rebuilt to the same look (14,494 tris). The old X-brace numbers (board ~7.09 studs, 18,869 tris; donation board 18,947 tris) are dead. The podium is 11.10 studs, 4,012 tris. The leaderboard UI
   itself lives in the Studio phase as a SurfaceGui on the board's front
   face (top-10 rows per category, four tabs, gold/silver/bronze for ranks
   1–3, the local player's own rank pinned at the bottom even outside the
@@ -655,7 +655,7 @@ TimberWorks/
 
 - [x] **Trees (done Dec 24, 2026):** all 17 types — base + 6 variants +
   Winter + Felled + felled-leaves batches (157/157).
-- [ ] **Leaderboards/boards:** leaderboard board done Dec 24, 2026 (new exact-reference design — wooden sign board, log posts + rope coils, trophy header plaque, cream top-10 panel; X-brace design dead; podium approved); donation board rebuild next.
+- [ ] **Leaderboards/boards:** leaderboard board done Dec 24, 2026 (new exact-reference design — wooden sign board, log posts + rope coils, trophy header plaque, cream top-10 panel; X-brace design dead; podium approved); donation board done too.
 - [x] **Map props batch 1 (done Dec 24, 2026):** Pallet, Crate, Biome
   Signpost, Billboard, Tree Price Board, Rainbow Tree; both lamps.
 - [ ] **Buildings (in progress):** Dealership, Timberline Tools, Refinery.
@@ -672,6 +672,6 @@ TimberWorks/
 
 ---
 
-*Last updated Dec 24, 2026. Status numbers are a snapshot — the
+*Last updated Dec 25, 2026. Status numbers are a snapshot — the
 [progress sheet](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
 is the live source.*
