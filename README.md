@@ -25,9 +25,9 @@ Lumber INC. **Chop. Haul. Mill. Sell.**
 > Studio-phase system specs live in `Studio/DESIGN_NOTES.md` and
 > `Studio/LeaderboardBoard_SPEC.md`.
 
-## Current status — Dec 24, 2026 ~9:47pm PT
+## Current status — Dec 24, 2026 ~11:55pm PT
 
-- **Sheet: 287 total / 168 Done / 58.5%.** Repo HEAD `6c8a5a1` ("Add lamps").
+- **Sheet: 285 total / 166 Done / 58.2%.** Repo HEAD `9c86fe1` ("Remove scrapped Pallet model").
 - **Trees are fully done — 157/157.** All 17 tree types, each with base +
   6 shape variants + snowy Winter version + Felled version, plus all 17
   felled-leaves ground batches. No tree work remains except Studio-phase
