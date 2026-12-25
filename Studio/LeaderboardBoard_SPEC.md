@@ -42,6 +42,27 @@ the donation board).
   donation board = row 236 (8.48 studs, 944 tris, ec35fdb). Update all three
   with the new commit once rebuilt.
 
+## REVISION — Dec 24 ~2:23pm: podium approved, boards need more wood detail
+
+He likes the PODIUM as-is ("i like the podium") — **do not touch it**.
+The BOARDS still need work ("i dont like the leaderboards", "but this is
+better then before" — better than rev #3 / the dark boards, still not
+right):
+
+- **The blue X brace should wrap all the way around the top log beam**
+  (around the full beam, not just sitting flat on the front face). See
+  `leaderboard-x-brace-wrap-feedback.png` — his close-up of the X.
+- **More wood detail on the board** — make it read clearly as made out of
+  wood: wood grain/texture feel, plus added sticks or wood pieces (small
+  sticks/branches as trim, pegs, or similar crafted-wood details).
+- Keep the tan wood, the green header (TOP CASH / TOP DONATED), the
+  gold/silver/bronze rows, and the flat front face for the SurfaceGui.
+- Applies to BOTH boards (leaderboard + donation), same design.
+- Queued for the Dec 24 5:10pm run, after the felled-leaves batches and the
+  6 Winter variants.
+- Same deliverables (.blend + .fbx + preview per model); commit + push;
+  update the sheet rows.
+
 ## What it is
 
 A wooden leaderboard board standing in the **spawn area**, where players see
