@@ -1,474 +1,677 @@
-# TimberWorks (Low-Poly Roblox Lumber Game)
+# TimberWorks — Roblox lumber game
 
-A low-poly Roblox logging, sawmill, and tycoon game inspired by Lumber Inc, combining automated sawmill production lines with hands-on driving, tree felling, and articulated heavy machinery (opening doors, tailgates, hoods, and working crane booms).
+A slightly low-poly Roblox logging / sawmill / tycoon game in the style of
+Lumber INC. **Chop. Haul. Mill. Sell.**
 
-## 1. Core Game Loop (Lumber Inc Style)
+- **Game name:** TimberWorks (lives in `Config.GameName` only — do not
+  rename it anywhere else).
+- **Repo:** [Ekplayer24/Roblox-Lumber-Game](https://github.com/Ekplayer24/Roblox-Lumber-Game)
+  (public since Dec 21, 2026), branch `main`.
+- **Owner / decision-maker:** ekplayer. His call is final on look, names,
+  and scope. When his words could mean more than one thing, his reference
+  screenshots are the definition — not a guess.
+- **Progress tracker (live source of truth):**
+  [TimberWorks — Progress Tracker](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
+  — Dashboard tab up front, every item with a status, file/preview links,
+  and a daily log. Sheet totals and row numbers shift after deletes and
+  with every run; **the sheet is the live source, not this file.** Do not
+  restyle the sheet — its design is locked.
 
-1. Harvest: Drive or walk into the forest, fell trees (pine, oak, birch, redwood) with axes or chainsaws, and cut trunks into logs.
-2. Haul: Load logs into a pickup bed, flatbed log truck, or grapple skidder using a loader crane or manual pickup.
-3. Process (Sawmill Line): Drop raw logs at the Debarker → conveyor feeds Canter / Headrig → Resaw → Sanding / Planing → Sorting & Palletizing.
-4. Sell & Expand: Accept orders from the Order Board (local pickups, delivery trucks, bulk freight), load finished pallets into trucks, earn cash, and unlock faster machines, hired AI workers, new tree biomes, and bigger vehicles.
-5. Progression: Upgrade mill tiers, vehicle storage/torque, tool cut speed, and automated yard forklifts/skidders.
+> **If you are a fresh Claude reading this with zero prior context:** read
+> this whole file first, then check the progress sheet and the repo's recent
+> commits before starting anything. Never redo a finished model. The
+> standing worker brief (run queue, accounts, work rules) lives outside the
+> repo at `hidden_files/worker_brief.md` in the goal workspace; the
+> Studio-phase system specs live in `Studio/DESIGN_NOTES.md` and
+> `Studio/LeaderboardBoard_SPEC.md`.
 
-## 2. Art Direction & Blender Pipeline
+## Current status — Dec 24, 2026 ~9:47pm PT
 
-- Style: Crisp, flat-shaded low-poly similar to Lumber Inc — chunky silhouettes, clean bevels, bright earthy greens, warm bark browns, hazard yellows, and muted industrial grays.
-- Reference style: the tree pack images in `Assets/reference/` plus the in-game screenshot (`tree-ingame.png`) — **slightly low-poly, not hard low-poly**. Soft, detailed canopies with gentle facets and dense leaf clusters like the in-game trees, not chunky faceted blobs or cubes. Trunks are tapered cylinders, slightly bent, with a few small branches. Muted greens for leaves, warm browns for bark. Seasonal variants just swap the leaf colour (green, orange, red, yellow, snowy white). Match this look for every tree.
-- Scale: 1 Blender unit = 1 Roblox stud.
-- Shading: Flat-shaded faces using a single shared 32-color palette PNG (`blender/palette.png`) so all assets share 1 material per pack for optimal Roblox performance.
-- Origin & Pivot Rules:
-  - Trees/Props: Base center (Z = 0 in Blender).
-  - Tools: Player grip handle.
-  - Doors: Front vertical hinge edge.
-  - Hood: Rear edge closest to windshield.
-  - Tailgate/Trunk: Bottom horizontal hinge edge.
-  - Crane Booms / Grapples: Main rotational pivot pin.
-  - Wheels: Exact geometric center of axle.
+- **Sheet: 287 total / 168 Done / 58.5%.** Repo HEAD `6c8a5a1` ("Add lamps").
+- **Trees are fully done — 157/157.** All 17 tree types, each with base +
+  6 shape variants + snowy Winter version + Felled version, plus all 17
+  felled-leaves ground batches. No tree work remains except Studio-phase
+  wiring (chop system, respawn, seasons).
+- **Also done:** map props batch 1 (Pallet, Crate, Biome Signpost, Billboard, Tree Price Board, Rainbow Tree), both lamps (Street Lamp, Placeable Lamp). **Leaderboard board rebuilt Dec 24 ~9:47pm** to ekplayer's new exact reference (see §10) — 8.26 × 6.36 × 1.15 studs, 14,545 tris; the X-brace design is dead. The donation board rebuild is next.
+- **In progress right now:** the donation board rebuild to the same exact reference, then the Billboard rework (much bigger, industrial), then the buildings — Dealership, Timberline Tools, Refinery. (Modeling run started Dec 24 ~9:13pm PT on ekplayer 100.)
+- **Next:** islands/terrain (rows 125–134, 207–209 — may need ekplayer's
+  scale direction; if blocked on scale, ask rather than guess), then
+  tools/vehicles, then the Studio phase.
+- **Studio starts only once every model ekplayer wants right now is done.**
+  No scripts, wiring, or placement until then.
 
-## 3. Repository Structure
+## 1. Core game loop
 
-- `README.md` — this file: game design, asset list, build process, and Claude prompts.
-- `Assets/` — imported tree/vehicle/machine models and `.fbx` files.
-- `Assets/Trees/` — tree models, one subfolder per tree type (e.g. `PineSmall/`, `Oak/`, `Birch/`), each holding that type's base model, its shape variants, its Winter seasonal version, and its `previews/` (including `previews/small/` JPEGs). The shared 32-color `palette.png` stays at the top of `Assets/Trees/` — nothing loose at the top level.
-- `Assets/reference/` — tree reference images (style target for every tree, including `tree-ingame.png`, the main style reference) and Studio screenshots.
-- `blender/` — `.blend` source files and the shared `palette.png`.
-- `src/` — Luau scripts (chop system, sawmill machines, saving).
+1. **Chop:** fell trees with axes (health bar, e.g. "Oak 9/15") and cut
+   felled logs further with saws.
+2. **Haul:** drag straight logs into a truck bed (F = Load log, E/Q rotate)
+   and drive them to the sawmill.
+3. **Process (sawmill line):** Debarker → Canter → Resaw → Sander →
+   Palletizer. Logs become planks *of that tree type*.
+4. **Ship:** planks load onto crates; forklifts carry crates to the
+   **cargo ship** at the harbor/dock. **Crates go on a cargo ship, NOT a
+   train** — there is no train station in this game.
+5. **Sell & expand:** earn cash, unlock faster machines, hired workers,
+   new biomes, bigger vehicles.
 
-## 4. Complete Asset List
+Key mechanics that shape everything else:
 
-### A. Trees, Logs & Lumber
+- **Logs have NO inventory.** Logs are placed onto the vehicle and dumped
+  into the sawmill. That is why there is no player trading or auction
+  house (rejected — see §8).
+- **The sawmill is shared/server-wide.** Everyone in a server uses the
+  same sawmill; upgrades apply to the whole server.
+- **The cargo ship is shared too.** Payouts are shared equally among
+  contributors; idle players get nothing (see §7).
 
-Trees — prices and hit counts are **placeholders** for tuning, not final.
+## 2. Art direction — the hard rules
 
-| # | Tree | Price | Hits | Where it grows | Look |
+Style: **slightly low-poly, NOT hard low-poly.** Soft, detailed canopies
+with gentle facets and dense leaf clusters, like
+`Assets/reference/tree-ingame.png`. Trunks are tapered cylinders, slightly
+bent, with a few small branches. Muted greens for leaves, warm browns for
+bark. Leaves and branches sway gently in the wind (a Studio-phase system).
+
+These rules came from ekplayer's direct feedback and are not negotiable:
+
+- **Breakpoint = ONLY a subtle step where the trunk gets slightly
+  thinner at each log-split height. NO dark notch, NO light lip/ring, NO
+  groove, NO visible band.** An earlier run built thick pale rings and
+  ekplayer said they look horrible — that style is dead, never repeat it.
+  The reference is the Lumber INC trunk in his screenshots: stacked
+  tapered segments with just a seam at each joint.
+- **NO stump.** When a tree is cut down, nothing stays behind — the tree
+  just disappears once felled.
+- **Felled trunks keep a broken/jagged base end** (like the top end, not a
+  flat clean-cut face). **Straight logs keep flat sawn ends with wood
+  rings** (those are sawn, not broken).
+- **Colours:** leaves and trunks just slightly darker than the earliest
+  versions, on ALL trees.
+- **Every render gets checked against his reference screenshots in
+  `Assets/reference/` BEFORE committing.** A render that doesn't match the
+  reference look gets fixed first — never committed hoping he won't notice.
+- **Game icon + thumbnails are Blender renders from the actual game
+  models — never AI-generated images.** Done when the game is ready for
+  its page.
+
+## 3. Blender pipeline & optimization
+
+Assets are made in **Blender and Spline outside Roblox Studio** and
+imported later as FBX — **never built from Studio parts**. Studio is only
+for scripts, wiring, and placement. Trees are built in Blender (not
+Spline) because the deliverable is `.blend` + `.fbx`, which Spline cannot
+produce.
+
+- **Scale:** 1 Blender unit = 1 Roblox stud.
+- **Shading:** flat-shaded, using a single shared **32-colour palette**
+  (`palette.png`) so all assets share 1 material per pack. One material
+  per mesh — no extra materials or textures.
+- **Origin:** base centre (Z = 0 in Blender) for trees and props; player
+  grip handle for tools; hinge edges for doors/hood/tailgate; main pivot
+  pin for crane booms/grapples; exact axle centre for wheels.
+- **Per-model deliverables:** `.blend` + `.fbx` + exactly **one** preview
+  render (`<Model>_preview.png`) in the model's `previews/` folder.
+  No progress screenshots, no `small/` subfolders, no extra files in
+  `previews/`. `palette.png` is a tracked per-model artifact — commit it
+  with the model. `.blend1` files are ignored repo-wide.
+- **Tri counts (hard rules):**
+  - **Hard cap: 20,000 triangles per MeshPart** (Roblox's limit — one
+    mesh, one material). Never ship a mesh over 20k tris.
+  - **Trees target ~10k tris or less per whole model.**
+  - **Repeated scatter props** (leaf batches, bushes, rocks, lamps) aim
+    low — a few hundred to ~2.5k tris each.
+  - **Check the tri count in Blender before exporting every model** and
+    record it in the commit note / sheet row. If over target, decimate or
+    split along natural seams.
+- **Export:** apply transforms first (`Ctrl + A` → Scale & Rotation),
+  check face normals, export `.fbx` with Selected Objects, Apply Scalings:
+  FBX Units Scale, Forward `-Z` / Up `Y`.
+- **Studio import:** Collision Fidelity `Box` or `Hull` on logs/pallets;
+  `PreciseConvexDecomposition` only on hollow truck beds if needed (or
+  build invisible welded collision walls for the bed floor/sides).
+  Upload `palette.png` once and reuse its `rbxassetid://` across mesh parts.
+
+### Blender MCP — known gotchas (learned Dec 24)
+
+- The official Blender MCP extension **refuses to start its server unless
+  System → Allow Online Access is ON**, and auto-start only fires at
+  launch. If the server won't start after a crash: turn online access on,
+  fully restart Blender, and check the add-on is still enabled
+  (Preferences → Add-ons; a crash can reset preferences and disable it).
+- Open Blender Preferences via the **Edit menu only** — Ctrl+, opened
+  Preferences windows refuse input. The Python Console does not accept
+  typed text. A timed-out paste may not have landed — always verify the
+  field before assuming it sent.
+
+## 4. Trees — roster, variants, chop flow
+
+Build order (all 17 done): Pine (small), Oak, Birch, Dead Snag, Pine
+(medium), Cedar, Sakura, Ash, Shumard Oak, Pine (large), Amur Cork,
+Osakazuki, Hardwood, Jacaranda, Redwood, Golden, Overwood.
+
+| # | Tree | Price* | Hits* | Height | Look |
 |---|---|---|---|---|---|
-| 1 | Pine (small) | $120 | 8 | Forest near the yard | Small conifer, dark green |
-| 2 | Oak | $145 | 12 | All around the map | Brown trunk, round green canopy |
-| 3 | Birch | $193 | 22 | All around the map | White bark, black stripes, light leaves |
-| 4 | Dead Snag | $90 | 6 | Scattered dead patches | Bare grey dead trunk, no leaves |
-| 5 | Pine (medium) | $200 | 15 | Deeper forest | Medium conifer, dark green |
-| 6 | Cedar | $260 | 30 | Mid forest | Tall straight trunk, blue-green foliage |
-| 7 | Sakura | $286 | 38 | All around the map | Pink blossom leaves |
-| 8 | Ash | $352 | 45 | Deep forest | Tall straight trunk, grey-green leaves |
-| 9 | Shumard Oak | $237 | 23 | Meadow past the bridge | Darker oak, big canopy |
-| 10 | Pine (large) | $320 | 25 | Far forest | Large conifer, dark green |
-| 11 | Amur Cork | $370 | 49 | Rare spawn, anywhere | Corky brown bark, sparse leaves |
-| 12 | Osakazuki | $429 | 65 | Red dirt, high ground | Red/orange maple-like leaves |
-| 13 | Hardwood | $440 | 68 | Cave after the bridge | Thick dark trunk, dense canopy |
-| 14 | Jacaranda | $578 | 42 | Uncommon, anywhere | Purple flowers |
-| 15 | Redwood | $1,500 | 150 | Late-game biome, far forest | Giant reddish trunk, huge canopy |
-| 16 | Golden | $1,999 | 240 | Rare spawn, anywhere | Gold trunk and gold leaves |
-| 17 | Overwood | $3,300 | 455 | Cave after the bridge | Huge dark endgame tree |
+| 1 | Pine (small) | $120 | 8 | ~6 studs | Small conifer, dark green |
+| 2 | Oak | $145 | 12 | ~8 studs | Brown trunk, round green canopy |
+| 3 | Birch | $193 | 22 | ~10 studs | White bark, black stripes, light leaves |
+| 4 | Dead Snag | $90 | 6 | ~8 studs | Bare grey dead trunk, no leaves |
+| 5 | Pine (medium) | $200 | 15 | ~10 studs | Medium conifer, dark green |
+| 6 | Cedar | $260 | 30 | ~13 studs | Tall straight trunk, blue-green foliage |
+| 7 | Sakura | $286 | 38 | ~9 studs | Pink blossom leaves |
+| 8 | Ash | $352 | 45 | ~14 studs | Tall straight trunk, grey-green leaves |
+| 9 | Shumard Oak | $237 | 23 | ~10 studs | Darker oak, big canopy |
+| 10 | Pine (large) | $320 | 25 | ~15 studs | Large conifer, dark green |
+| 11 | Amur Cork | $370 | 49 | ~9 studs | Corky brown bark, sparse leaves |
+| 12 | Osakazuki | $429 | 65 | ~9 studs | Red/orange maple-like leaves |
+| 13 | Hardwood | $440 | 68 | ~12 studs | Thick dark trunk, dense canopy |
+| 14 | Jacaranda | $578 | 42 | ~10 studs | Purple flowers |
+| 15 | Redwood | $1,500 | 150 | ~20 studs | Giant reddish trunk, huge canopy |
+| 16 | Golden | $1,999 | 240 | ~10 studs | Gold trunk and gold leaves |
+| 17 | Overwood | $3,300 | 455 | ~18 studs | Huge dark endgame tree |
 
-Build order — one at a time, in this order: Pine (small), Oak, Birch, Dead Snag, Pine (medium), Cedar, Sakura, Ash, Shumard Oak, Pine (large), Amur Cork, Osakazuki, Hardwood, Jacaranda, Redwood, Golden, Overwood.
+\* Prices and hit counts are **Lumber INC placeholders for tuning, not
+final**. Do not put values/prices in modeling prompts — those come later.
 
-#### Tree variants
+**ekplayer's favourite tree: Birch.**
 
-**Lightning Struck (storm event):** any tree can be struck by lightning during a storm. Same tree with a charred blackened look and a slight glow, worth **~1.5x** its normal price, same hits. (Struck Oak $217, Struck Birch $289, Struck Ash $528, and so on.)
+### Variants — 6 per type
 
-**Event trees (seasonal, limited-time):**
+**Standard, Small, Tall, Curved** (leaning/bent trunk), **Wide** (broad
+canopy — the slightly-wider version; bases keep their current width),
+**Sparse** (thin canopy). **Twin is REMOVED from all trees** — no Twin
+variant for any tree. Dead Snag adapts to 7 variants instead: Standard,
+Short, Tall, Leaning, Broken Top, Forked, Burnt — with a colour split:
+Standard, Tall, Forked are all brown; Short, Leaning, Broken Top are all
+gray; Burnt is charred dark (no mixed brown+gray patches on one trunk).
 
-| Tree | Price | Hits | Event | Look |
-|---|---|---|---|---|
-| Ghost Tree | $420 | 30 | Halloween | Pale glowing white, see-through leaves |
-| Bonewood | $340 | 87 | Halloween | Bare white branches, no leaves |
-| Veinwood | $720 | 205 | Halloween | Dark trunk with glowing red veins |
+Plus, per type:
 
-Wood Stages: Tree Stump, Raw Unbarked Log, Debarked Log, Rough Cant, Cut Planks, Sanded Planks, Finished Lumber Pallet (wrapped/strapped).
+- **Winter version** — a snowy version of the type's Standard shape (snow
+  on the canopy tiers), one per type, not per shape-variant. All 17 exist.
+- **Felled version** — the whole tree lying down, trunk + canopy
+  horizontal, following the type's Standard shape, with ~9–10 loose
+  leaves scattered on the ground, canopy resting naturally with no
+  clipping. All 17 exist.
+- **Felled-leaves batch** — one standalone prop per tree type, ~20 loose
+  leaves lying on the ground, walk-through and uninteractable (no
+  collision). All 17 exist.
 
-#### Seasonal trees
+### Chop flow (Studio-phase system)
 
-Trees change with the real-world seasons.
+Saw the standing tree (health bar) → it falls → splits into **3–4
+straight uniform logs** (flat cut ends with wood rings) + **2–4 branch
+pieces max** (debris only — cannot be picked up, stay on the ground).
+Fallen logs can be sawn further (red cut line). Only straight logs are
+hauled, and they must fit the truck bed. Felled logs roll with collision
+physics. **Tree respawn: ~2 minutes** (tunable in Config) — each respawn
+picks a **random variant** of that spot's tree type, growing in (scale-up
+or fade-in, not a pop-in). Rocks are permanent and never move or respawn.
 
-- **Modeling phase:** build a Winter version (snow on the canopy and branches) for each tree type, as a seasonal variant of the base shape — one per type, not per shape-variant. Do NOT multiply the 7 shape variants by seasons.
-- **Studio-phase system (not built yet):** the game reads the real date and swaps the trees — winter shows the snowy Winter versions, spring/summer/fall recolor the leaves (spring = fresh light green, blossoms on some types; summer = lush green; fall = orange/red/yellow). Wire this up in the Studio phase.
-- **Map:** the map is built to look right in winter too — snow on the ground and trees when the season changes.
+### Seasons (Studio-phase system)
 
-#### Shape variants (per tree type)
+Trees change with the real-world seasons — winter shows the snowy Winter
+versions, spring = fresh light green, summer = lush green, fall =
+orange/red/yellow. Date-based seasonal swapping is wired up in the Studio
+phase; the map is built to look right in winter too.
 
-Every tree type gets 7 variants total (base = variant 1): Standard, Small, Tall, Curved (leaning/bent trunk), Wide (broad canopy — the slightly-wider version), Sparse (thin canopy), Twin (forked/double trunk). Dead Snag adapts to: Standard, Short, Tall, Leaning, Broken Top, Forked, Burnt. Base/Standard trees keep their current width — wider is only the Wide variant. All variants use the shared 32-color palette, 1 unit = 1 stud, origin at base center, separate trunk/canopy meshes. Style rules carried through every variant: vibrant saturated greens and browns, clean natural birch bark lines (thin, short, irregular dashes), and visible wood (trunk/branch structure showing through) on big-canopy trees.
+### Planned event variants (not built yet)
 
-Environment Props: Rocks, boulders, bushes, wild grass tufts, dirt tire tracks, wooden fences, warning cones, floodlights, fuel barrels.
+- **Lightning Struck (storm event):** any tree can be struck during a
+  storm — charred blackened look with a slight glow, worth ~1.5x its
+  normal price, same hits.
+- **Halloween event trees:** Ghost Tree ($420, 30 hits — pale glowing
+  white, see-through leaves), Bonewood ($340, 87 hits — bare white
+  branches, no leaves), Veinwood ($720, 205 hits — dark trunk with
+  glowing red veins).
 
-### B. Tools (Player-Equipped)
+Wood stages: Tree Stump, Raw Unbarked Log, Debarked Log, Rough Cant, Cut
+Planks, Sanded Planks, Finished Lumber Pallet (wrapped/strapped).
 
-- Felling Axe: Starter tool (slow, low damage).
-- Heavy Splitting Maul: Better for breaking logs/stumps.
-- Hand Saw: Precision cut, mid-tier speed.
-- Chainsaw: Fast felling & bucking, fuel/upgradeable blade.
-- Cant Hook / Peavey: Rolling and nudging loose logs into trailers.
+## 5. Map — two islands, 7 biomes
 
-### C. Articulated Vehicles & Heavy Machinery
+**TWO ISLANDS.** The spawn island holds the dock + cargo ship and the
+dealership. A big long bridge connects it to a second island holding ALL
+the trees in different biomes, with dirt paths, paved paths, and roads
+connecting everything, plus tunnels and bridges on that island too.
 
-All vehicles must export moving parts as separate child meshes with exact hinge pivots and hollow interiors (dashboard, seats, floor, hollow bed walls).
-
-- Utility Pickup Truck: `Pickup_Body`, `Pickup_DoorL`, `Pickup_DoorR`, `Pickup_Hood`, `Pickup_Tailgate`, `Pickup_SteeringWheel`, `Pickup_WheelFL/FR/RL/RR`
-- Flatbed Log Truck: Separate doors, hood, stakes/gates, hydraulic crane boom segments, grapple claw, and wheels.
-- Yard Forklift: Separate mast, sliding fork carriage, steering wheel, and rear-steer wheels.
-- Grapple Skidder: Articulated center frame pivot, rear winch/boom, and claw.
-- Mobile Log Crane: Rotating cab turret, primary boom, secondary stick boom, telescoping tip, hook/grapple.
-
-### D. Sawmill & Tycoon Machines (Lumber Inc Style)
-
-- Log Delivery Bay: Drop zone with steel ramp & conveyor intake.
-- Debarker (Tier 1–3): Spinning drum that converts raw bark logs → debarked logs.
-- Canter / Headrig Saw (Tier 1–3): Converts debarked logs → squared cants.
-- Resaw Machine (Tier 1–3): Slices cants → rough planks.
-- Sander / Planer (Tier 1–3): Polishes rough planks → finished planks.
-- Sorting & Palletizer: Stacks planks onto wooden pallets for truck pickup.
-- Conveyor Belts: Straight, curved, angled inclines, and diverter gates.
-- Order Board & Truck Loading Dock: Visual parking stalls with glowing zone indicators.
-
-## 5. Map Layout
-
-- Central Yard: Flat, wide turning radii so long log trucks don’t get stuck.
-- Sawmill Floor: Modular concrete pads that visually expand/upgrade as players buy new machines.
-- Forests: Gradually increase in elevation and tree value as you drive farther from the yard, connected by winding low-poly dirt logging roads.
-
-## 6. Technical Implementation Guide (Roblox Studio)
-
-Opening Doors, Hoods & Tailgates
-- Use `Motor6D` or welded `Part` pivots inside the vehicle `Model`.
-- Trigger with a `ProximityPrompt` attached to the door handle or tailgate edge.
-- Use `TweenService` on the `C0`/`C1` CFrame (rotating around the Blender-placed hinge origin).
-- Important: Set `CanCollide = false` on doors while animating so players don’t get clipped or flung out of the cab.
-
-Automated Sawmill Pipeline
-- Each machine checks its input zone/conveyor for a valid wood stage (`RawLog`, `DebarkedLog`, `Cant`, etc.).
-- Wait for `MachineSpeed` seconds (scalable by upgrades and hired worker level).
-- Tween or spawn the next wood stage on the machine’s output conveyor.
-- Use `CollectionService` tags (e.g., `Tree`, `Log`, `SellablePallet`, `DoorHinge`) to keep scripts decoupled and clean.
-
-Data Persistence (`DataStoreService`)
-Save a single versioned player table:
-- `Cash`, `MillTier`, `UnlockedBiomes`
-- `MachineLevels` (Debarker, Canter, Resaw, Sander, Forklift)
-- `OwnedTools`, `OwnedVehicles`
-
-## 7. Blender → Roblox Studio Import Checklist
-
-- [ ] Apply Transforms in Blender (`Ctrl + A` → Scale & Rotation) before exporting.
-- [ ] Check Face Normals (no inside-out blue/red faces when viewing Face Orientation).
-- [ ] Keep Origins on Hinges for doors, hoods, tailgates, and crane booms.
-- [ ] Export as `.fbx` with `Selected Objects`, `Apply Scalings: FBX Units Scale`, and `Forward: -Z / Up: Y`.
-- [ ] Studio Collision Fidelity: Set `Box` or `Hull` on logs/pallets; `PreciseConvexDecomposition` only on hollow truck beds if needed (or build invisible welded collision walls for the bed floor/sides).
-- [ ] Separate Texture: Upload `palette.png` once and reuse its `rbxassetid://` across all mesh parts.
-
-## 8. Development Roadmap (MVP → Full Game)
-
-- Phase 1 (MVP): Pine tree chopping, raw log pickup, single-line sawmill (Debarker → Saw → Sell Zone), starter pickup truck with opening doors & tailgate.
-- Phase 2 (Articulation & Hauling): Flatbed log truck with crane boom, forklift pallet loading, Order Board with timed payouts.
-- Phase 3 (Lumber Inc Automation): AI workers/managers for each machine, conveyor upgrades, multiple forest biomes (Oak, Birch, Redwood).
-- Phase 4 (Polish & Retention): Sound effects (chainsaw rev, door slam, saw whine), particle woodchips, day/night cycle with truck headlights, rebirth/prestige mill system.
-
-## 9. Tree Build Process — One Tree at a Time
-
-Every tree goes through the same 5 steps. Do one tree fully, test it, commit it, then move to the next. Don't start the next tree until the current one works in-game.
-
-1. **Model** — model the tree in Blender following the art rules in section 2 (slightly low-poly like the in-game screenshot, shared 32-color palette, origin at base center, 1 unit = 1 stud). Export as FBX and import it into Studio. If Blender stalls on a tree, build that tree in Studio with parts as a placeholder and replace it later.
-2. **Wire it up** — health, price, and spawn location as attributes on the model. The first tree (Pine small) also builds the shared chop system; later trees reuse it, they don't rebuild it.
-3. **Place it** — put copies in the right area of the map (near spawn for now if that area doesn't exist yet).
-4. **Test it** — chop it down in Play mode. It should shake on hits, fall at 0 health, split into log pieces, and respawn after 60 seconds.
-5. **Commit it** — save the place, commit the scripts/models to this repo with the tree name in the commit message (e.g. `Add Pine small tree + chop system`).
-
-### The shared chop system (built with Pine small, reused by all)
-- An Axe tool in StarterPack. Clicking a tree removes 1 health.
-- Tree shakes a little on each hit.
-- At 0 health: tree falls over and splits into 3-4 log pieces the player can pick up and load onto a truck — pieces sized to fit a truck bed, each worth its share of the tree's price. Tree respawns after 60 seconds.
-- Health and price live in attributes on each tree model, so a new tree is just a new model with different numbers.
-- Wind sway: leaves and branches sway gently in the wind — a shared sway script built with Pine (small) that every tree reuses (subtle sine-based movement on the canopy, never still).
-
-## 10. Tools — What to Use to Make the Trees
-
-| Tool | What it's for | When to use it |
+| Biome | Trees | Notes |
 |---|---|---|
-| **Claude Desktop + Roblox Studio MCP** | Build trees, place them, and write the chop scripts directly in the open Studio place | **Every tree — this is the main tool.** Paste the prompts in section 11 into Claude Desktop (it's the one connected to Studio). |
-| **Blender MCP (blender-mcp)** | Model trees in Blender, export FBX, import to Studio | Every tree, for the low-poly look in section 2. Falls back to Studio parts if it stalls. |
-| **GitHub (this repo)** | README, docs, and version control for scripts and models | After each tree is tested and working. |
-| **roblox-dev plugin (in Claude Desktop)** | Luau best practices, remotes, DataStores | Later, when adding saving, trucks, and the sawmill. Not needed for trees. |
+| Needlewood Forest | Pine small, Pine medium, Pine large | Conifer forest |
+| Acorn Woods | Oak, Shumard Oak | Meadow past the bridge |
+| Silverwood | Birch, Ash | — |
+| Misty Highlands | Cedar, Redwood | High ground |
+| Blossom Grove | Sakura, Osakazuki, Jacaranda | Flowering trees |
+| Ironwood Forest | Hardwood, Amur Cork | — |
+| Eldwood | Golden, Overwood, Dead Snag | Endgame / rare trees |
 
-## 11. Claude Prompts — One Per Tree
+Biome names are deliberately slightly different from the tree names in
+that biome. Max 7 biomes right now. A future third island (volcano/desert
+biome) is planned but not started.
 
-Paste these into **Claude Desktop** (the one connected to Roblox Studio). Do one prompt, test the tree in Play mode, then do the next. Each prompt says "do ONLY this tree" on purpose.
+**Map contents:**
 
-### 1 — Pine (small) — builds the chop system too
+- **Spawn island:** harbor/dock + cargo ship, dealership (vehicle shop,
+  showroom + open lot), leaderboard + donation boards with the money
+  podium, spawn area.
+- **Tree island:** the 7 biomes, dirt/paved paths, roads with markings,
+  tunnels, bridges, waterfalls with moving water (model as geometry with
+  a water material now; flow animation is Studio-phase), a river/pond,
+  rocks, bushes, spawn area, vehicle area, terrain with hills.
+- **Buildings (map-phase Blender builds):** **Timberline Tools** (tool
+  shop — wooden shop with NPC John counter and tool displays),
+  **Dealership** (showroom + open lot, D-&-N style from
+  `Assets/reference/vehicles/`), **Refinery / plankifier** (the building
+  that turns logs into planks — big doors, chimney, saw-blade details,
+  log pile).
+- **Decor:** decorative bushes, rocks, street lamps/lights, placeable
+  item lamps (a placeable lamp is also a buyable consumable — see §7).
+- **Biome signposts:** tall wooden posts with directional planks, one per
+  biome name + arrow, TimberWorks wooden style (reference:
+  `Assets/reference/signs/biome-signpost-street-signs.png`).
+- **Billboards:** advertising billboards around the map promoting
+  gamepasses and shop items — changeable ad face (Studio swaps the ad).
+- **Tree price board:** a BIG board on the route (bridge) to the tree
+  island showing the current price of each tree type — same board style
+  as the leaderboard board. Model is done (17 rows, "$000" placeholders);
+  the hourly variable prices are a Studio system (see §7).
+- **Rainbow Tree spawn areas:** 5 designated spawn areas anywhere on the
+  map (see §7).
+
+Map scale is the same size as the Lumber INC game map.
+
+## 6. Sawmill & production
+
+- **Sawmill line:** Debarker → Canter / Headrig → Resaw → Sander /
+  Planer → Sorting & Palletizer. Each machine has tiers 1–3.
+- **Pallet:** the sawmill's finished product — a low-poly wooden pallet
+  (slatted base) with a neat stack of sawn planks on top, warm wood
+  tones, optionally strapped. Model is done (2,214 tris).
+- **Crate:** the shipping unit — a wooden crate loaded with stacked
+  planks of the tree type. Model is done (3,170 tris).
+- **Refiner → planks → crates → cargo ship:** logs put into the refiner
+  become planks OF THAT TREE TYPE; planks load onto crates; forklifts
+  (capacity 1–4 by model) move crates to the **drop zone on the cargo
+  ship** — just drive the crate to the drop zone, no complex loading
+  step, and it auto-places onto the best spot. No forklift loading
+  animation.
+- **Ship cycle:** you get paid every time a crate is loaded. Once the
+  ship is FULL it leaves AUTOMATICALLY and everyone in the server gets a
+  bonus (paycheck); a new empty one arrives shortly. A progress bar at
+  the top of the screen shows how full the ship is. Payouts are shared
+  equally across the server — but only players who actually contributed
+  (broke down logs or transported logs to the sawmill) get paid; idle
+  players get nothing.
+- **Order Board & Truck Loading Dock:** visual parking stalls with glowing
+  zone indicators; local pickups, delivery trucks, bulk freight.
+- **Sawmill upgrades (approved):** faster machines, auto-sorter, more
+  planks per log — server-wide, since the sawmill is shared.
+
+## 7. Economy & systems (Studio phase)
+
+All of these are Studio-phase systems (Claude-written) unless marked as a
+done model. Full specs in `Studio/DESIGN_NOTES.md`.
+
+- **Tree price board:** a leaderboard-style board showing the CURRENT
+  price of each tree type. Prices change slightly every hour
+  (server-side, same for all players in the server); sell payouts follow
+  the board's current price. Base prices are the roster prices (§4).
+- **Market events:** random price surges/crashes on the price board
+  (e.g. Pine 2x for 1 hour, or Birch crashes to half price), announced
+  to the server so players rush to chop/sell that type.
+- **Prestige / rebirth — LOCKED:** rebirth 1 at $100k, 2 at $250k, 3 at
+  $500k, 4 at $1M, 5 at $2.5M (max 5). Each rebirth resets cash, loses
+  all vehicles, and adds +10% earnings, stacking to +50%.
+- **Rainbow Tree — rare spawn:** changes colours, shines very bright,
+  spawns with a **1/10000 chance** in one of **5 designated spawn
+  areas** (only one at a time), gives the **MOST MONEY** in the game —
+  **$500,000** (fixed payout, not on the price board; a simple car costs
+  ~$7,000, so the Rainbow Tree is worth ~70 cars). Chopping it grants an
+  achievement (proposed name "Chase the Rainbow"). Separate from the
+  roster Golden tree, which stays as-is. Model is done (9,616 tris);
+  spawn system + colour-cycle animation + achievement are Studio-phase.
+- **Contracts — daily + weekly, MONEY + XP (not coins):** daily 3 per
+  day (Easy/Medium/Hard, tasks rotate — e.g. Easy "Morning Shift" chop 5
+  trees, $400 + 100 XP; Medium "Full Load" deliver 3 crates, $1,200 +
+  250 XP; Hard "Big Timber" chop 1 Redwood, $2,500 + 500 XP); weekly 3
+  per week ("Lumber Baron" earn $25,000 from selling, $8,000 + 2,000 XP;
+  "Ship It" deliver 25 crates, $6,000 + 1,500 XP; "Master Logger" chop
+  100 trees, $5,000 + 1,500 XP); rare bonus "Rainbow Hunter" chop the
+  Rainbow Tree, $10,000 + 3,000 XP. All values proposed/tunable.
+- **Storms:** sky turns dark, a hurricane/tornado sweeps through a random
+  area and knocks over trees there — free logs to grab. You see a
+  SPINNING tornado funnel with leaves swirling inside it; the leaves
+  match the real-life season (green spring/summer, orange autumn, white
+  winter). Warning first (sky darkens, wind picks up, leaves sway
+  harder). Players are not damaged — the storm only knocks over trees.
+  Wind sway is always on (gentle, stronger before a storm).
+- **Seasons:** the map changes with the seasons; winter makes some trees
+  worth more.
+- **Day/night cycle:** lighting changes through the day; at night the
+  street lamps and vehicle lights matter.
+- **Daily login streak:** cash + XP, reward grows with the streak;
+  missing a day resets it.
+- **Truck customization:** paint, wheels, decals, bought with in-game
+  money.
+- **Photo / drone camera:** in-game free-fly camera with screenshot
+  capture.
+- **Minimap:** shows biome names; **fog of war** — an area is greyed out
+  until the player drives/walks there, then it unlocks per-biome with a
+  reveal animation. Spawn island is unlocked from the start.
+- **Hidden treasure chests, co-op logging crews, NPC quests from John**
+  (at Timberline Tools, beyond contracts), **daily spin wheel** — all
+  approved, Studio-phase.
+- **One-time-use items (in-game currency ONLY, never Robux):** dynamite
+  (place at a tree's base or a rock — explodes and fells/clears it, one
+  stick = one use, proposed $500) and placeable lamps (buy, place
+  anywhere to light your work area, stays there, proposed $250). Sold at
+  Timberline Tools.
+- **In-game currency packs (Robux → cash):** proposed 10,000 cash / 99
+  Robux, 50,000 / 399, 150,000 / 999. Tunable.
+- **Roblox Premium member benefits:** 5 free dynamite per month
+  (confirmed), plus proposed extras (monthly cash stipend ~$2,000,
+  exclusive Premium-only truck paint/decal).
+- **Asset packs (3, each in BOTH forms — Roblox Creator Marketplace
+  model pack AND downloadable zip of .blend/.fbx files), built once the
+  assets are done:** asset pack (all non-vehicle assets — no vehicles),
+  vehicle pack (all vehicles), tool pack (all tools).
+
+**Rejected — do not build:** furniture crafting, player trading + auction
+house, fishing, truck races, weekly photo contest, pet dog, emotes,
+dynamite run-away animation, loading-logs-into-truck animation, forklift
+crate-loading animation. (Not picked yet, may come later: server-wide
+Rainbow Tree alert + light beacon, hire workers/NPC lumberjacks, build
+your own lumberyard HQ, weekend chop-a-thon, tree planting, mystery
+crate from the ship.)
+
+## 8. Tools & vehicles
+
+Tools and vehicles are built AFTER the map, BEFORE the Studio phase.
+Modeling only throughout — functionality is wired up in the Studio phase.
+
+### Tool progression
+
+Start with a low-level axe (**Twig Axe**) and a low-level saw (**Scrap
+Saw**) — only good enough for low-level small trees. Better equipment
+unlocks better trees; tool tiers gate by tree tier (the roster hit counts
+encode difficulty). **Axe = chop the tree down. Saw = cut the felled
+tree/logs further down.** The two tools have distinct jobs; the saw never
+fells a standing tree.
+
+ekplayer's own old Wooden Axe is in the Studio place as **'Test Axe'** (a
+Model, not a Tool yet) — converting it into the Twig Axe Tool is
+Studio-phase work for Claude.
+
+Other tools (planned): Heavy Splitting Maul, Hand Saw, Chainsaw (fast
+felling & bucking, fuel/upgradeable blade), Cant Hook / Peavey (rolling
+and nudging loose logs), dynamite. Vehicle-mounted tools are late-game
+unlocks: Tree harvester (vehicle-mounted saw/axe) and Crane truck (lifts
+trees/logs onto trucks).
+
+### Vehicle look
+
+Rugged off-roaders: bull bars, roof racks with light bars, snorkels, big
+knobbly off-road tires, roof tents/awnings, chunky and capable, in the
+slightly low-poly style. The reference is mainly for the **suspension +
+undercarriage** detail
+(`Assets/reference/vehicles/offroad-suspension-reference.png`): working
+arms, shocks, coil springs, differential, tow hooks.
+
+- **Detailed interiors for EVERY vehicle** — seats, dashboard, steering
+  wheel, pedals, door panels.
+- **Vehicle realism:** the steering wheel actually turns, the wheels
+  rotate and steer, working suspension on every vehicle.
+- All vehicles export moving parts as separate child meshes with exact
+  hinge pivots and hollow interiors: doors, hood, tailgate, steering
+  wheel, wheels (FL/FR/RL/RR), crane boom segments, grapple claw,
+  forklift mast + sliding fork carriage, skidder articulation pivot.
+- Planned vehicles include: starter pickup, flatbed log truck (with log
+  harnesses/straps + hydraulic crane boom), yard forklift, grapple
+  skidder, mobile log crane, ATV, log trailer, helicopters. Gamepass
+  ideas: Golden Axe, 2x Cash, VIP Flatbed.
+
+### Truck weight limits (starting numbers, to tune after play-testing)
+
+Logs weigh by tree type (per log piece, proposed): Pine small 40, Dead
+Snag 50, Oak 60, Birch 70, Pine medium 80, Shumard Oak 90, Cedar 100,
+Sakura 110, Pine large 120, Ash 130, Amur Cork 140, Osakazuki 160,
+Hardwood 170, Jacaranda 200, Redwood 300, Golden 350, Overwood 500.
+A felled tree splits into 3–4 pieces, so a whole tree is 3–4x its piece
+weight.
+
+Truck capacity (MaxLoad, proposed): starter pickup **300**, mid pickups
+**500**, flatbeds **900**, big haulers **1200**; a log trailer adds **+400**.
+Rules: can't load a log if it would push the total over MaxLoad (the drag
+drops it, prompt says "Truck full"); top speed scales down with load (a
+full load ≈ **60% top speed**); the driving UI shows weight used/max
+(e.g. "140/300").
+
+### Log handling (Studio phase)
+
+Click + hold a log, drag with the mouse, drop in the truck; logs roll in
+the bed. Upgraded trucks auto-harness while driving (locked) and release
+when stopped (logs roll again). **Saw cutting system:** the player gets
+locked onto the tree, the saw goes back and forth (handsaws) or the blade
+spins (circular saw / chainsaw); HOLD left click to cut, release PAUSES,
+cancel with a keyboard key (PC) or a button (mobile).
+
+## 9. Code authorship — read this before writing any code
+
+**ALL final Studio code is written by Claude — NOT by Baxter.**
+Baxter's draft scripts were deleted Dec 22, 2026, and his prototype
+animations and UI were scrapped Dec 23, 2026 ("for now scrap the
+animations, claude will make them not you" / "same as the UI"). Claude
+makes ALL animations and ALL UI in the Studio phase. Baxter does models,
+renders, and design notes only. Do not re-create Baxter prototype code.
+
+## 10. Leaderboards & boards
+
+**Three leaderboards:** Hours Played, Money (current cash — richest
+player), Trees Chopped. **Plus a donation board:** Most Donated, same
+board style, in the spawn area. The leaderboard server tracks a fourth
+stat, Donations, alongside the other three.
+
+- **The podium is MONEY ONLY.** Three pedestals next to the board (1st
+  tallest centre in gold, 2nd and 3rd shorter in silver and bronze) with
+  the top-3 richest players' avatars on them. No podium for Hours Played,
+  Trees Chopped, or Most Donated.
+- **Board design (current, Dec 24 ~9:20pm — ekplayer's exact reference, "make the leaderboard look like this Exactly this make no mistakes no differences"):** a wooden sign board — two thick log posts with rope coils top and bottom and silver bolts, a top log beam, a rounded wooden header plaque with a trophy icon + "Leaderboard" title + All Time / This Week / This Month pill tabs, a cream panel with top-10 rows (#, avatar, player name, Total Value; row 1 gold-highlighted with a crown), a bottom log beam, grey stones + grass tufts at the post bases. **NO X brace — the X-brace design (thumbnail look + Dec 24 wrap revision) is dead.** Reference: `Assets/reference/leaderboard/leaderboard-exact-reference.png`. The render must be verified against that image BEFORE committing; if it doesn't match exactly, re-run it. The podium is approved as-is and was not touched. Full spec: `Studio/LeaderboardBoard_SPEC.md`. (Earlier revisions — rev #1 log beams, rev #2 reference copies, rev #3 narrower/rounder, thumbnail X-brace — are superseded; do not rebuild them. And do NOT copy Lumber INC's in-game dark boards — ekplayer rejected that look.)
+- The leaderboard board is rebuilt to the new exact reference (Dec 24 ~9:47pm: 8.26 wide × 6.36 tall × 1.15 deep studs, 14,545 tris across 8 meshes, largest the rope at 8,408); the donation board is still to be rebuilt to the same look. The old X-brace numbers (board ~7.09 studs, 18,869 tris; donation board 18,947 tris) are dead. The podium is 11.10 studs, 4,012 tris. The leaderboard UI
+  itself lives in the Studio phase as a SurfaceGui on the board's front
+  face (top-10 rows per category, four tabs, gold/silver/bronze for ranks
+  1–3, the local player's own rank pinned at the bottom even outside the
+  top 10, auto-refresh while open).
+- Data: one OrderedDataStore per stat + one regular DataStore per
+  player's totals; write ordered stores every 5 minutes and on player
+  leave — never on every change; pcall-guard every DataStore call.
+
+## 11. Studio phase — what Claude builds (after models are done)
+
+The Studio place is **"Lumber Game"** (Team Create), saved, never
+published. ekplayer play-tested it himself Dec 23, 2026 — the Home Page
+UI showed up in-game. Studio access goes through Claude's MCP or the
+direct gateway on the laptop (does not survive reboot/logout). Studio UIA
+does not work for Studio specifically.
+
+**Scripts to write (all fresh, from `Studio/DESIGN_NOTES.md`):** Config
+(GameName "TimberWorks", palette, text sizes — one source of truth),
+LoadingScreen, HUD, leaderboard server + client, chop system, saw
+system, tree respawn, sawmill machines, selling/pallets, crate + ship
+cycle, price board, contracts, market events, storms, seasons, day/night,
+login streak, customization, photo/drone camera, minimap, log drag +
+harness, truck weight limits, player animations, cross-platform support
+(VR, PC, Mobile, PlayStation/Xbox).
+
+**UI direction (approved, must match exactly):** every UI in the game
+uses the same look as ekplayer's two approved screenshots
+(`Assets/reference/ui/home-ui-approved-light.png` and
+`home-ui-approved-dark.png`) — big rounded cards, soft light/dark themes,
+blue accent #3B82F6, clean geometric sans. Settings has a Dark/Light mode
+toggle that switches ALL UIs at once (default: Dark). **The Close button
+is RED.** Single source of truth: the `UITheme` ModuleScript holds the
+Light/Dark colour tables + a Changed event; UI scripts must NOT hard-code
+colours. The approved screenshots go to Claude with the Studio work.
+
+**Known outstanding bug:** the repo's `Studio/UITheme.luau` still has a
+BindableEvent bug — `UITheme.Changed` is a BindableEvent, but HomeUI,
+PlayerHUD, and DrivingUI call `UITheme.Changed:Connect(...)`. The
+in-Studio copy was fixed Dec 23, 2026 (keep the BindableEvent internal,
+expose its `.Event` as Changed); the fixed copy must be pushed to the
+repo. Do not re-run the old UI patch — verify the fix is in the repo
+instead.
+
+**Technical notes (from the original design):**
+
+- Doors, hoods, tailgates: `Motor6D` or welded `Part` pivots inside the
+  vehicle `Model`; trigger with a `ProximityPrompt`; tween `C0`/`C1`
+  CFrame around the Blender-placed hinge origin. Set `CanCollide = false`
+  on doors while animating so players don't get clipped or flung.
+- Sawmill pipeline: each machine checks its input zone/conveyor for a
+  valid wood stage (`RawLog`, `DebarkedLog`, `Cant`, …), waits
+  `MachineSpeed` seconds (scalable by upgrades/worker level), then tweens
+  or spawns the next stage on the output conveyor. Use
+  `CollectionService` tags (e.g. `Tree`, `Log`, `SellablePallet`,
+  `DoorHinge`) to keep scripts decoupled.
+- Data persistence: save a single versioned player table — `Cash`,
+  `MillTier`, `UnlockedBiomes`, `MachineLevels` (Debarker, Canter,
+  Resaw, Sander, Forklift), `OwnedTools`, `OwnedVehicles`.
+- **Cross-platform:** VR, PC, Mobile, PlayStation/Xbox, with the right
+  controls on each.
+- **Player animations (Claude, Studio phase):** walking, entering a car,
+  pulling out the axe/saw, putting the axe/saw back ONTO THE PLAYER'S
+  BELT when put away, axe swing, sawing a felled log, pick up/lift,
+  drag/carry, push/roll, driving (hands on wheel), exit vehicle, sawmill
+  feed, swimming, sitting/resting, sprint + jump, celebration.
+
+## 12. Names — all TimberWorks originals
+
+Every name must be different enough from Lumber INC that we can't get
+copyright struck — **no direct copies and no thin synonym swaps.** Check
+any new name against the Lumber INC catalog in
+`reference/vehicles-tools.md` first. Renames already made:
+
+- Tool shop: HollowTree → **Timberline Tools**
+- Old Saw → Worn Saw → **Scrap Saw**; Circular Saw → Roundblade Saw →
+  **Ripsaw**; Polar Axe → Arctic Axe → **Frostbite Axe**
+- Longbed Pickup → **Ranch Pickup**; Crusher → **Timber Dozer**;
+  Snow Beast → **Yeti Hauler**; Timber Wolf → **Pup Pickup**;
+  Mauler → **Mammoth Hauler**; Mint Axe → **Glacier Axe**
+- "Pallet Factory" task chain → sawmill task chain
+- "Skidder / loader" is one machine, renamed **Skidder Loader**
+
+Every vehicle gets its own sheet row — no grouping two vehicles on one
+row. The tool shop, dealership, and refinery are TimberWorks names;
+gamepass/store pack names must be TimberWorks originals too (never copy
+Lumber INC's pack names).
+
+## 13. Repository layout
 
 ```
-In my open Roblox Studio place (Lumber Game), build the Pine (small) tree and the shared tree-chopping system. Do ONLY this tree, nothing else.
-
-Tree: Pine (small) — the starter tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Small conifer of stacked soft cones, dark green, about 6 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 8 hits to chop down. Sale price (placeholder): $120 for the whole tree, split across its log pieces.
-- Place 5 small Pines in the forest near the yard. Name each model "PineSmallTree" and put them in a folder called "Trees" in Workspace.
-
-Chop system (build this once, every later tree will reuse it):
-- Give me an Axe tool in StarterPack. Clicking a tree with the axe removes 1 health.
-- Show the tree shaking a little on each hit.
-- At 0 health the tree falls over and splits into 3-4 log pieces the player can pick up and load onto a truck — pieces sized to fit a truck bed, each worth its share of the tree's price. The tree respawns after 60 seconds.
-- Store each tree's health and price in attributes on the model, so later trees just change the numbers.
-- Wind sway: build the shared wind sway with this tree too — leaves and branches sway gently in the wind (subtle sine-based movement on the canopy). Every later tree reuses it.
-
-Model it in Blender with the palette if you can; if Blender stalls, build it in Studio with parts as a placeholder and we'll replace it later.
+TimberWorks/
+├── README.md                     — this file
+├── Assets/
+│   ├── Trees/<Type>/             — one folder per tree type: base model,
+│   │                               variants, Winter version, Felled
+│   │                               version, felled-leaves batch,
+│   │                               previews/ (one render per model),
+│   │                               palette.png
+│   │                               (e.g. PineSmall/, Oak/, Birch/,
+│   │                               DeadSnag/, … RainbowTree/)
+│   ├── Trees/palette.png         — shared 32-colour palette (top level)
+│   ├── Props/<Model>/            — non-tree models: Pallet, Crate,
+│   │                               BiomeSignpost, Billboard,
+│   │                               TreePriceBoard, StreetLamp,
+│   │                               PlaceableLamp, LeaderboardBoard,
+│   │                               DonationBoard, Podium, buildings…
+│   └── reference/                — style + design references:
+│                                   tree-ingame.png (main style ref),
+│                                   trunk-detail.png, chop-flow images,
+│                                   vehicles/, tools/, signs/,
+│                                   leaderboard/, map/, ui/,
+│                                   vehicles-tools.md (Lumber INC
+│                                   name catalog)
+└── Studio/
+    ├── DESIGN_NOTES.md           — all Studio-phase system specs
+    ├── LeaderboardBoard_SPEC.md  — board + podium spec + revision history
+    └── *.luau                    — prototype UI scripts (Baxter, scrapped
+                                    — Claude remakes them in the Studio
+                                    phase; see §9)
 ```
 
-### 2 — Oak
-
-```
-In my open Roblox Studio place (Lumber Game), build the Oak tree. Do ONLY this tree, nothing else.
-
-Tree: Oak.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Brown trunk, about 8 studs tall, with a round green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 12 hits to chop down. Sale price (placeholder): $145 for the whole tree, split across its log pieces.
-- Place 5 Oak trees near the spawn area. Name each model "OakTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 3 — Birch
-
-```
-In my open Roblox Studio place (Lumber Game), build the Birch tree. Do ONLY this tree, nothing else.
-
-Tree: Birch.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. White trunk with thin black stripes, about 10 studs tall, with a light green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 22 hits to chop down. Sale price (placeholder): $193 for the whole tree, split across its log pieces.
-- Place 5 Birch trees near the spawn area. Name each model "BirchTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 4 — Dead Snag
-
-```
-In my open Roblox Studio place (Lumber Game), build the Dead Snag tree. Do ONLY this tree, nothing else.
-
-Tree: Dead Snag.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Bare grey dead trunk with a few bare branches and no leaves, about 8 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 6 hits to chop down. Sale price (placeholder): $90 for the whole tree, split across its log pieces.
-- Place 4 Dead Snags in scattered dead patches around the map. Name each model "DeadSnagTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 5 — Pine (medium)
-
-```
-In my open Roblox Studio place (Lumber Game), build the Pine (medium) tree. Do ONLY this tree, nothing else.
-
-Tree: Pine (medium).
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Medium conifer of stacked soft cones, dark green, about 10 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 15 hits to chop down. Sale price (placeholder): $200 for the whole tree, split across its log pieces.
-- Place 5 medium Pines in the deeper forest. Name each model "PineMediumTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 6 — Cedar
-
-```
-In my open Roblox Studio place (Lumber Game), build the Cedar tree. Do ONLY this tree, nothing else.
-
-Tree: Cedar.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Tall straight brown trunk, about 13 studs tall, with blue-green foliage. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 30 hits to chop down. Sale price (placeholder): $260 for the whole tree, split across its log pieces.
-- Place 4 Cedar trees in the mid forest area (near spawn for now if that area doesn't exist yet). Name each model "CedarTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 7 — Sakura
-
-```
-In my open Roblox Studio place (Lumber Game), build the Sakura tree. Do ONLY this tree, nothing else.
-
-Tree: Sakura.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Brown trunk, about 9 studs tall, with a pink blossom canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 38 hits to chop down. Sale price (placeholder): $286 for the whole tree, split across its log pieces.
-- Place 4 Sakura trees around the map. Name each model "SakuraTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 8 — Ash
-
-```
-In my open Roblox Studio place (Lumber Game), build the Ash tree. Do ONLY this tree, nothing else.
-
-Tree: Ash — a deep forest tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Tall, straight brown-grey trunk, about 14 studs tall, with a grey-green leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 45 hits to chop down. Sale price (placeholder): $352 for the whole tree, split across its log pieces.
-- Place 4 Ash trees in the deep forest area (near spawn for now if that area doesn't exist yet). Name each model "AshTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 9 — Shumard Oak
-
-```
-In my open Roblox Studio place (Lumber Game), build the Shumard Oak tree. Do ONLY this tree, nothing else.
-
-Tree: Shumard Oak.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Darker brown trunk than Oak, about 10 studs tall, with a big dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 23 hits to chop down. Sale price (placeholder): $237 for the whole tree, split across its log pieces.
-- Place 4 Shumard Oak trees in the meadow area (near spawn for now if that area doesn't exist yet). Name each model "ShumardOakTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 10 — Pine (large)
-
-```
-In my open Roblox Studio place (Lumber Game), build the Pine (large) tree. Do ONLY this tree, nothing else.
-
-Tree: Pine (large).
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Large conifer of stacked soft cones, dark green, about 15 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 25 hits to chop down. Sale price (placeholder): $320 for the whole tree, split across its log pieces.
-- Place 4 large Pines in the far forest. Name each model "PineLargeTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 11 — Amur Cork
-
-```
-In my open Roblox Studio place (Lumber Game), build the Amur Cork tree. Do ONLY this tree, nothing else.
-
-Tree: Amur Cork — a rare spawn.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Thick corky brown bark trunk, about 9 studs tall, with sparse light-green leaves. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 49 hits to chop down. Sale price (placeholder): $370 for the whole tree, split across its log pieces.
-- Place only 2 Amur Cork trees, spread out around the map. Name each model "AmurCorkTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 12 — Osakazuki
-
-```
-In my open Roblox Studio place (Lumber Game), build the Osakazuki tree. Do ONLY this tree, nothing else.
-
-Tree: Osakazuki — a high-ground maple.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Brown trunk, about 9 studs tall, with a red/orange maple-like leaf canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 65 hits to chop down. Sale price (placeholder): $429 for the whole tree, split across its log pieces.
-- Place 4 Osakazuki trees on high ground (near spawn for now if that area doesn't exist yet). Name each model "OsakazukiTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 13 — Hardwood
-
-```
-In my open Roblox Studio place (Lumber Game), build the Hardwood tree. Do ONLY this tree, nothing else.
-
-Tree: Hardwood — a cave tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Very thick dark-brown trunk, about 12 studs tall, with a dense dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 68 hits to chop down. Sale price (placeholder): $440 for the whole tree, split across its log pieces.
-- Place 4 Hardwood trees in the cave area (near spawn for now if that area doesn't exist yet). Name each model "HardwoodTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 14 — Jacaranda
-
-```
-In my open Roblox Studio place (Lumber Game), build the Jacaranda tree. Do ONLY this tree, nothing else.
-
-Tree: Jacaranda — the rare purple tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Brown trunk, about 10 studs tall, with a purple flower canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 42 hits to chop down. Sale price (placeholder): $578 for the whole tree, split across its log pieces.
-- Place 3 Jacaranda trees spread out around the map. Name each model "JacarandaTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 15 — Redwood
-
-```
-In my open Roblox Studio place (Lumber Game), build the Redwood tree. Do ONLY this tree, nothing else.
-
-Tree: Redwood — a late-game biome tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Giant reddish-brown trunk, about 20 studs tall and 3 studs thick, with a huge green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 150 hits to chop down. Sale price (placeholder): $1,500 for the whole tree, split across its log pieces.
-- Place 3 Redwood trees in the far forest late-game biome (near spawn for now if that area doesn't exist yet). Name each model "RedwoodTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 16 — Golden
-
-```
-In my open Roblox Studio place (Lumber Game), build the Golden tree. Do ONLY this tree, nothing else.
-
-Tree: Golden — a rare tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Gold trunk and gold leaf canopy, about 10 studs tall. Add a small sparkle/glow effect if it's easy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 240 hits to chop down. Sale price (placeholder): $1,999 for the whole tree, split across its log pieces.
-- Place only 1 Golden tree, far from spawn. Name the model "GoldenTree" and put it in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### 17 — Overwood
-
-```
-In my open Roblox Studio place (Lumber Game), build the Overwood tree. Do ONLY this tree, nothing else.
-
-Tree: Overwood — the endgame tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Huge dark trunk, about 18 studs tall and 3 studs thick, with a massive dark-green canopy. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 455 hits to chop down. Sale price (placeholder): $3,300 for the whole tree, split across its log pieces.
-- Place only 1 Overwood tree, in the cave area (near spawn for now if that area doesn't exist yet). Name the model "OverwoodTree" and put it in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-### Variants — Lightning Struck (after the normal trees)
-
-```
-In my open Roblox Studio place (Lumber Game), add the Lightning Struck variant. Do ONLY this, nothing else.
-
-- Add a simple storm event: every few minutes a storm starts for a short time, and one random tree on the map gets struck by lightning.
-- A struck tree turns charred black with a slight glow, keeps the same hits, but is worth 1.5x its normal price (Oak $217, Birch $289, Ash $528, and so on for every tree).
-- When a struck tree is chopped down it drops a "Struck Log" worth the higher price.
-- The tree respawns as a normal tree.
-```
-
-### Variants — Event trees (Halloween set)
-
-```
-In my open Roblox Studio place (Lumber Game), build the Ghost Tree. Do ONLY this tree, nothing else.
-
-Tree: Ghost Tree — Halloween event tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Pale white trunk and see-through white leaves, about 10 studs tall, with a soft glow. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 30 hits to chop down. Sale price (placeholder): $420 for the whole tree, split across its log pieces.
-- Place 3 Ghost Trees around the map. Name each model "GhostTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-```
-In my open Roblox Studio place (Lumber Game), build the Bonewood tree. Do ONLY this tree, nothing else.
-
-Tree: Bonewood — Halloween event tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. White trunk with bare white branches and no leaves, about 9 studs tall. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 87 hits to chop down. Sale price (placeholder): $340 for the whole tree, split across its log pieces.
-- Place 3 Bonewood trees around the map. Name each model "BonewoodTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-```
-In my open Roblox Studio place (Lumber Game), build the Veinwood tree. Do ONLY this tree, nothing else.
-
-Tree: Veinwood — Halloween event tree.
-- Look: slightly low-poly, like the in-game screenshot in Assets/reference/tree-ingame.png — soft detailed canopy with gentle facets and dense leaf clusters, not hard chunky low-poly; tapered slightly-bent trunk. Dark trunk with glowing red veins, about 12 studs tall, with dark-red leaves. Use the shared 32-color palette. Origin at the base center, 1 Blender unit = 1 stud.
-- Health: 205 hits to chop down. Sale price (placeholder): $720 for the whole tree, split across its log pieces.
-- Place 2 Veinwood trees around the map. Name each model "VeinwoodTree" and put them in the "Trees" folder in Workspace.
-
-Use the chop system we already built for Pine (small). Do NOT rebuild it — just set this tree's health and price attributes and make sure it shakes, falls, splits into log pieces, respawns, and sways in the wind like Pine does.
-```
-
-## Progress Tracker
-
-Live progress for the whole build — every tree type and variant, the map, tools, vehicles, gamepass items, and Studio work, with statuses, files, preview screenshots, and a daily log of what was done each day:
-
-[TimberWorks — Progress Tracker](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
-
-The sheet is link-only (anyone with the link can view). It is updated with the 12pm and 9pm daily progress reports.
+## 14. How to work on this repo
+
+**For a fresh Claude session, in order:**
+
+1. Read this README, then the progress sheet, then the repo's recent
+   commits. Check `Assets/Trees/` and `Assets/Props/` for what already
+   exists — never redo a finished model.
+2. Work one model (or one small batch) at a time. Modeling prompts are
+   just **"create the model"** + the model spec — nothing else yet. No
+   code, no values/prices, no Studio work in modeling prompts.
+3. Build in Blender, check the tri count, render a preview, and **compare
+   the render against the reference screenshots before committing**.
+4. Commit only when a good amount of work is done — not after every
+   small change. Commit via Claude; **push via GitHub Desktop GUI**
+   (Claude's own git push fails on credentials). Push everything once
+   the run's work is done — nothing left uncommitted on the laptop when
+   a run ends.
+5. **Update the progress sheet in parallel while Claude builds** — the
+   sheet lives on Baxter's side, not the laptop, so sheet work never
+   waits for the modeling run. Mark rows In progress when work starts,
+   Done (with date, file link, preview link, tri count) when a model
+   lands. The sheet's design is locked — only update row values.
+6. Report back when the run ends or is blocked. Follow-ups are additions,
+   not a signal to wrap up — keep going until the queue is done or
+   accounts hit limits.
+
+**Work rules:**
+
+- Work device is the laptop (Ekplayer-Laptop); the main PC (Upper_Pc)
+  is the fallback. Work may run day and night. Keep the Muse app
+  minimized on the laptop during runs (a minimized Muse app is not
+  re-raised by incoming chat messages — that is what lets a worker bring
+  Claude forward).
+- Logins: only the seven authorized accounts (EkplayerClaude,
+  EkplayerMuse, EkplayerClaude2, Ekplayer claude 3, Ekplayer claude 4,
+  ekplayer 100, BaxterDaBot). **Never use ekplayer's personal email for
+  anything. Never type a password** — if an account hits a passkey /
+  reCAPTCHA / password challenge, skip that account and move on; account
+  switches use the Chrome Google chooser, which is observable and
+  clickable — try the click first, never declare it impossible.
+- The six free Claude accounts are used to split tasks or dodge limits;
+  keep working across accounts as each hits its free limit. A Pro
+  account on ekplayer's personal account / main PC is coming soon (Dec
+  24, 2026) — for that one he pastes the prompts himself and sends back
+  everything Claude gives him. Until then, keep it free — no Claude Pro
+  on the free accounts.
+- No other software installs without asking — except Claude, Blender, or
+  Spline connectors, which are fine without asking. If ekplayer doesn't
+  respond within 2 hours, stop work.
+- **Never declare a step impossible without trying it first** — try the
+  click, try the other route, and report the exact refusal only if it
+  really fails.
+- Reports go out at 12pm and 9pm PT daily.
+
+## 15. Roadmap
+
+- [x] **Trees (done Dec 24, 2026):** all 17 types — base + 6 variants +
+  Winter + Felled + felled-leaves batches (157/157).
+- [ ] **Leaderboards/boards:** leaderboard board done Dec 24, 2026 (new exact-reference design — wooden sign board, log posts + rope coils, trophy header plaque, cream top-10 panel; X-brace design dead; podium approved); donation board rebuild next.
+- [x] **Map props batch 1 (done Dec 24, 2026):** Pallet, Crate, Biome
+  Signpost, Billboard, Tree Price Board, Rainbow Tree; both lamps.
+- [ ] **Buildings (in progress):** Dealership, Timberline Tools, Refinery.
+- [ ] **Islands/terrain:** spawn island, tree island, long bridge, terrain,
+  roads, tunnels, waterfalls/rivers, spawn area, vehicle area.
+- [ ] **Tools/vehicles:** axe/saw tiers, pickups, flatbed + crane,
+  forklift, skidder, crane truck, tree harvester, ATV, trailers,
+  gamepass items, detailed interiors.
+- [ ] **Studio phase (Claude only):** Config, chop/saw systems, sawmill,
+  selling, ship cycle, price board, leaderboards, Home Page UI, respawn,
+  seasons, contracts, and every system in §7 and §11.
+- [ ] **Launch:** game icon + thumbnails (Blender renders), play-testing,
+  tuning, publish.
+
+---
+
+*Last updated Dec 24, 2026. Status numbers are a snapshot — the
+[progress sheet](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
+is the live source.*
