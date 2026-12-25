@@ -6,6 +6,47 @@ tree models). This board is a MODEL, not a script. The leaderboard UI itself
 lives in `Leaderboard.client.luau` and gets attached to the board's front face
 as a SurfaceGui in the Studio wiring phase.
 
+## EXACT REFERENCE REBUILD — Dec 24 ~9:20pm (ekplayer: "make the leaderboard look like this Exactly this make no mistakes no differences")
+
+**The X-brace design is DEAD — the Dec 24 ~12:59pm thumbnail rebuild and the
+~2:23pm X-brace-wrap revision below are SUPERSEDED, do not rebuild them.**
+Rebuilt Dec 24 ~9:47pm to ekplayer's new exact reference
+`Assets/reference/leaderboard/leaderboard-exact-reference.png` (wooden sign
+board). Commit `edf7e62`, sheet row 287, verified against the reference
+before committing.
+
+- **Design:** two thick log posts with rope coils top + bottom and silver
+  bolts, a top log beam ABOVE the header plaque (beam top edge clearly
+  above the plaque; plaque mounted on the beam's front face, overlapping
+  its lower half), a rounded wooden header plaque (trophy icon +
+  "Leaderboard" title + All Time / This Week / This Month pill tabs, All
+  Time selected), a cream panel with top-10 rows (#, avatar, player name,
+  Total Value; row 1 gold-highlighted with a crown), a bottom log beam,
+  grey stones + grass tufts at the post bases. **NO X brace.**
+- **Final numbers:** 8.26 wide x 6.36 tall x 1.15 deep studs; 14,545 tris
+  total across 8 meshes, largest the rope at 8,408 — under the 20k cap.
+  Podium untouched (approved as-is, 11.10 studs, 4,012 tris).
+- **Build notes:** the first build call timed out after 4 min but had run
+  in memory (scene had the new objects + a render); three fix passes after
+  that (ropes, post caps, beam dip), plus a top-beam visibility fix — the
+  beam was in the geometry but too little showed, so its top edge was
+  raised slightly above the reference height to read unmistakably.
+  `palette.png` in the model folder is now a wood-grain texture atlas
+  (not the plain 32-colour swatch). `LeaderboardBoard.blend1` is an
+  auto-backup of the old file — git-ignored, never commit it.
+- **Known remaining differences vs the reference (accepted):** ropes
+  simpler with a blockier twist; wood/stones/grass flatter with less soft
+  shading and grain detail; lettering is Segoe UI Bold (shapes differ a
+  little); player names/values left blank as asked (real data comes from
+  the Studio SurfaceGui); sky/lawn in the preview is a painted backdrop,
+  not part of the model.
+- **Studio notes (from the build):** the cream panel is flat, but the row
+  bars and labels sit very slightly in front of it — put the SurfaceGui
+  there. #, Player, Total Value and ranks 1–10 are modeled, so don't draw
+  them again in the GUI. The FBX was NOT test-imported into Studio yet.
+- **Donation board:** follows the SAME new look — rebuild next (not done
+  yet; its old X-brace numbers, 18,947 tris, are dead).
+
 ## REBUILD — Dec 24 ~12:59pm (ekplayer: "recreate this exact thing both the podium and leaderboard")
 
 **Rev #3 is SUPERSEDED — its look (narrower/rounder/Fredoka One, wood + navy)
