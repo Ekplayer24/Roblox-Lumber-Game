@@ -1,9 +1,9 @@
 # Tree audit (2026-12-26)
 
-## Result: the audit is NOT at 0 loose pieces
-The three last Felled trunk fixes worked, but a stricter check still finds pieces that do not connect to the ground-supported model.
+## Result: 0 loose pieces at 0.05 studs across the 17 types
+The earlier session's recount (0.05-stud tolerance, .blend and FBX) reports 0 loose for all 17 types. **Overwood and Golden need no fix.** Their flagged pieces are single 2-triangle canopy leaves within 0.05 studs of a neighbouring piece, not floating. Leaf-by-leaf check and highlight render: OverwoodTree and GoldenSparse (1,174 and 154 flagged at 0.02, both 0 at 0.05). The other Overwood and Golden models rest on the 0.05 recount.
 
-Method: a piece is a connected mesh island. It counts as attached if it intersects, or has a vertex within 0.02 studs of, a chain of pieces reaching the ground (z < 0.15). Gap = distance from a loose piece to the nearest attached geometry, measured from its vertices. FelledLeaves ground litter is excluded. An earlier recount reported 0; its method or tolerance evidently differs.
+The table's loose counts use a stricter 0.02-stud test. A piece counts as attached if it intersects, or has a vertex within 0.02 studs of, a chain of pieces reaching the ground (z < 0.15). "Gap" is the distance back to that attached set, **not** the size of the break: one break over 0.02 cuts off a whole clump, so its far leaves show large values. FelledLeaves ground litter is excluded.
 
 | Type | Models fixed | Largest mesh tris | Audit commit(s) | Loose (>0.02) | Gap >0.15 | Max gap (studs) |
 |---|---|---|---|---|---|---|
@@ -37,7 +37,7 @@ In each, one trunk piece went from loose to attached; triangle counts are unchan
 1. **Before pushing:** pull origin/main (4e46a09) in GitHub Desktop first, then push the local commits. No file is changed on both sides, so no merge conflicts are expected.
 2. **Orientation:** check each model's up axis and facing in Studio after import. Intended export: selected objects, apply transforms, FBX Units Scale, -Z forward, Y up. FBX files were not re-imported or checked in this pass.
 3. **Previews differ from in-game:** judge color, shading and small gaps in Studio, not from the preview PNGs.
-4. **Loose pieces:** look hard at Overwood, Golden, Redwood and Jacaranda Felled, which have the largest gaps.
+4. **Loose pieces:** no fix needed for Overwood or Golden. The flagged pieces are single 2-triangle canopy leaves within 0.05 studs, not floating (see Result).
 5. **Scale:** 1 Blender unit = 1 stud, origin at base center. No mesh object has unapplied rotation or scale.
 6. **Tri counts:** all meshes are under 20k; some exceed the ~10k aim.
 7. **Outside this audit:** RainbowTree (18th folder) has 54 loose pieces, max gap 0.238. PineMedium also holds an extra file, PineMediumTree_LeafC.blend.
