@@ -1,4 +1,4 @@
-﻿# Tools, Wave 1: axes
+# Tools, Wave 1: axes
 
 December 26, 2026. All five axes are built, rendered and checked. Each folder in `Assets/Tools/` holds the `.blend`, `.fbx`, `palette.png` and one preview render.
 
@@ -27,3 +27,6 @@ Previews: `Assets/Tools/<ToolName>/previews/<ToolName>_preview.png`
 - Twig Axe: Studio was not open, so the 'Test Axe' model itself was not inspected. The Twig Axe is a rebuild based on the picture of it: same flared head, red-brown handle and wrapped grip, now with a crooked branch handle.
 - Tools are saved in `Assets/Tools`, not `Assets/Props`. Two leftover palette files from the first try were removed from `Assets/Props/TwigAxe` and `Assets/Props/HeavyAxe`.
 - The progress sheet was not updated, as agreed.
+
+## Push failed
+`git push` from the command line failed on credentials ("could not read Username for 'https://github.com'"). As the brief says, no other account or the GitHub integration was tried. The work is committed locally on `main` and needs a push from GitHub Desktop.
