@@ -40,4 +40,4 @@ In each, one trunk piece went from loose to attached; triangle counts are unchan
 4. **Loose pieces:** no fix needed for Overwood or Golden. The flagged pieces are single 2-triangle canopy leaves within 0.05 studs, not floating (see Result).
 5. **Scale:** 1 Blender unit = 1 stud, origin at base center. No mesh object has unapplied rotation or scale.
 6. **Tri counts:** all meshes are under 20k; some exceed the ~10k aim.
-7. **Outside this audit:** RainbowTree (18th folder) has 54 loose pieces, max gap 0.238. PineMedium also holds an extra file, PineMediumTree_LeafC.blend.
+7. **RainbowTree (18th folder, not one of the 17 types): fixed.** 30 loose leaf pieces at 0.05 studs (54 at 0.02) were moved until attached, by at most 0.183 studs. Final loose count at 0.05: 0, in both .blend and FBX. Geometry is otherwise unchanged, as are UVs, materials and glow. Largest mesh 1,612 tris. The FBX keeps its original export settings (transform baking off, face smoothing). PineMedium also holds an extra file, PineMediumTree_LeafC.blend.
