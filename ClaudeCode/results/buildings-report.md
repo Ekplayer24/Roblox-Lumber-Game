@@ -50,3 +50,6 @@ All five share one `palette.png` (1024 x 1024): the 32 shared colours unchanged 
 - The refinery, trailer shop and axe shack are original designs with no Lumber INC picture to compare to. The dealership follows the one exterior shot (`map-spawn.png`) and the interior shots; the tool shop follows the shop interior shots.
 - The dealership's indoor bay 1 is 26 studs long, so a truck longer than that does not fit inside.
 - The racks and shops are empty on purpose; tools and vehicles are separate models.
+
+## Push failed
+`git push` from the command line failed on credentials ("could not read Username for 'https://github.com'"). As the brief says, no other account or the GitHub integration was tried. The work is committed locally on `main` and needs a push from GitHub Desktop.
