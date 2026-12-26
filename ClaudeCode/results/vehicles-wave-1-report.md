@@ -57,3 +57,7 @@ Pivots sit on the hinge or axle. Angles are Blender degrees, so check the direct
 - Doors brush their seals slightly in the first 20-30 degrees of opening.
 - The Big Hauler has radiator, fluids and hoses behind its front flap, but no full engine.
 - Not tested: import into Studio and suspension travel.
+
+## Push
+
+The commits are saved locally, but `git push` failed: the command line has no saved GitHub login on this PC (`could not read Username for 'https://github.com'`). No other account or integration was tried. "Push origin" in GitHub Desktop will upload them.
