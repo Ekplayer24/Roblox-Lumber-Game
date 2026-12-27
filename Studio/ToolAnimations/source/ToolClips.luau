@@ -40,8 +40,8 @@ return function(Builder, Config)
 		table.insert(keys, copy(idle, { t = total, ease = "out" }))
 		table.insert(back, copy(idle, { t = 0 }))
 		table.sort(back, function(a, b) return a.t < b.t end)
-		return { name = name .. "_Equip", priority = Action2, markers = { Grab = cfg.GrabTime }, keys = keys },
-			{ name = name .. "_Unequip", priority = Action2, markers = { Stow = cfg.StowTime }, keys = back }
+		return { name = name .. "_Equip", priority = Action2, smooth = { cfg.GrabTime }, markers = { Grab = cfg.GrabTime }, keys = keys },
+			{ name = name .. "_Unequip", priority = Action2, smooth = { cfg.StowTime }, markers = { Stow = cfg.StowTime }, keys = back }
 	end
 
 	local function idleClip(name, idle, length, extra)
@@ -103,8 +103,8 @@ return function(Builder, Config)
 		A(0.26, V(0.6, -0.35, -1.15), V(0.15, 0.85, -0.5), V(0, -0.5, -0.87), { left = under(0.85), waist = V(-8, -6, 0), head = V(4, 6, 0), hip = V(0, -0.22, 0), feet = WIDE, ease = "inout" }),
 		A(0.62, V(0.35, 1.85, 0.0), V(0, 0.25, 0.97), V(0, 0.97, -0.25), { left = under(0.85), waist = V(14, 0, 0), head = V(-6, 0, 0), pole = V(1, 0.3, -0.7), leftPole = V(-1, 0.3, -0.7), hip = V(0, 0, 0.12), hipRot = V(4, 0, 0), feet = WIDE, ease = "inout" }),
 		A(0.71, V(0.3, 1.45, -1.05), V(0, 0.9, -0.4), V(0, -0.4, -0.9), { left = under(0.85), waist = V(-6, 0, 0), head = V(2, 0, 0), pole = V(1, -0.2, -0.3), leftPole = V(-1, -0.2, -0.3), hip = V(0, -0.2, 0), hipRot = V(-4, 0, 0), feet = WIDE, ease = "in" }),
-		A(0.79, V(0.2, -0.3, -1.5), V(0, -0.12, -1), V(0, -1, 0.12), { left = under(0.85), waist = V(-30, 0, 0), head = V(16, 0, 0), hip = V(0, -0.55, 0.05), hipRot = V(-14, 0, 0), feet = WIDE, ease = "linear" }),
-		A(0.95, V(0.2, -0.36, -1.48), V(0, -0.16, -1), V(0, -1, 0.16), { left = under(0.85), waist = V(-32, 0, 0), head = V(16, 0, 0), hip = V(0, -0.6, 0.05), hipRot = V(-14, 0, 0), feet = WIDE, ease = "out" }),
+		A(0.79, V(0.2, -0.12, -1.5), V(0, -0.04, -1), V(0, -1, 0.04), { left = under(0.85), waist = V(-30, 0, 0), head = V(16, 0, 0), hip = V(0, -0.55, 0.05), hipRot = V(-14, 0, 0), feet = WIDE, ease = "linear" }),
+		A(0.95, V(0.2, -0.17, -1.48), V(0, -0.07, -1), V(0, -1, 0.07), { left = under(0.85), waist = V(-32, 0, 0), head = V(16, 0, 0), hip = V(0, -0.6, 0.05), hipRot = V(-14, 0, 0), feet = WIDE, ease = "out" }),
 		A(1.12, V(0.45, -0.3, -1.2), V(0.1, 0.5, -0.85), V(0, -0.85, -0.5), { left = under(0.85), waist = V(-10, -4, 0), head = V(5, 2, 0), hip = V(0, -0.25, 0.05), hipRot = V(-4, 0, 0), feet = WIDE, ease = "inout" }),
 		{ t = 1.42 },
 	}, { Hit = 0.79 }, 3.4)
@@ -162,8 +162,12 @@ return function(Builder, Config)
 		local cfg = cfgOf[name]
 		local turn = V(0, -16, 0)
 		local grab = { tool = holsterAt(cfg, turn), waist = turn, head = V(-4, -12, 0), pole = V(0.5, 0, 1), leftFree = { V(10, 0, -6), V(20, 0, 0) } }
-		local out = S(name, 0, V(1.75, -0.3, 0.0), V(0.85, -0.4, -0.15), V(0.1, 0.4, -0.95), { waist = V(0, -8, 0), head = V(-2, -4, 0), pole = V(0.4, -0.4, 1) })
-		return drawClips(name, cfg, idle, grab, { { 0.45, out } })
+		-- swings round level at the side so the far end stays off the floor
+		do
+			local lift = S(name, 0, V(1.6, 0.05, 0.25), V(0.55, 0.1, 0.83), V(0.5, -0.75, -0.3), { waist = V(0, -14, 0), head = V(-2, -8, 0), pole = V(0.4, 0, 1) })
+			local out = S(name, 0, V(1.75, 0.0, -0.05), V(0.97, 0.12, -0.2), V(0.1, 0.3, -0.95), { waist = V(0, -8, 0), head = V(-2, -4, 0), pole = V(0.4, -0.4, 1) })
+			return drawClips(name, cfg, idle, grab, { { 0.28, lift }, { 0.6, out } })
+		end
 	end
 
 	local HANDSAW_IDLE = function(name) return S(name, 0, V(1.45, -0.72, -0.45), V(-0.08, -0.35, -0.95), V(0, 0.95, -0.35), { leftFree = RELAXED }) end
@@ -173,7 +177,7 @@ return function(Builder, Config)
 	-- one stroke forward and back; o: time, stroke, aim, centre, left, rock
 	local function handSaw(name, o)
 		local idle = HANDSAW_IDLE(name)
-		if o.idleLeft then idle.left = o.left end
+		if o.idleAim then idle = S(name, 0, V(1.45, -0.6, -0.45), o.idleAim, V(0, 1, 0), { leftFree = RELAXED }) end
 		local f, u = o.aim.Unit, V(0, 1, 0)
 		local function at(t, d, lean, turn, ease)
 			return S(name, t, o.centre + f * d * o.stroke / 2, f, u, {
@@ -196,7 +200,7 @@ return function(Builder, Config)
 	handSaw("EmberjawSaw", { time = 0.56, push = 0.42, stroke = 0.95, aim = V(-0.15, -0.55, -0.85), centre = C + V(0, 0.08, 0), rock = 1.4, ease = "in" })
 	handSaw("GrovekeeperSaw", { time = 1.15, push = 0.5, stroke = 1.2, aim = V(-0.05, -0.2, -1), centre = C + V(0, -0.1, 0.05), rock = 0.8 })
 	handSaw("StormtoothSaw", { time = 0.36, push = 0.5, stroke = 0.8, aim = V(-0.12, -0.42, -0.9), centre = C, rock = 0.7 })
-	handSaw("OldGrowthCrosscut", { time = 1.5, push = 0.5, stroke = 1.25, aim = V(-0.12, -0.12, -1), centre = V(0.45, 0.02, -1.05), rock = 2, left = CFrame.new(0, -0.78, 0) })
+	handSaw("OldGrowthCrosscut", { time = 1.5, push = 0.5, stroke = 1.25, aim = V(-0.12, -0.03, -1), idleAim = V(-0.1, -0.12, -1), centre = V(0.45, 0.06, -1.05), rock = 1.7, left = CFrame.new(0, -0.78, 0) })
 
 	---------------------------------------------------------------- powered saws
 
@@ -270,7 +274,7 @@ return function(Builder, Config)
 		local lift = A(0, V(1.0, -0.2, -1.05), V(0, 1, 0.1), V(-0.6, 0, -0.8), { waist = V(-2, 4, 0), pole = V(1, -0.7, 0.4) })
 		local equip, unequip = drawClips(name, cfg, idle, grab, { { 0.45, lift } })
 		Clips[name] = { idleClip(name, idle, 2.6), equip, unequip,
-			{ name = name .. "_Throw", priority = Action, stance = true, markers = { Release = 0.44 }, keys = {
+			{ name = name .. "_Throw", priority = Action, stance = true, smooth = { 0.44 }, markers = { Release = 0.44 }, keys = {
 				copy(idle, { t = 0 }),
 				A(0.3, V(1.75, 1.2, 0.75), V(0.1, 0.5, 0.85), V(0.1, 0.85, -0.5), { waist = V(12, -32, 0), head = V(-2, 28, 0), pole = V(1, -0.1, 0.3), leftFree = { V(70, 0, -10), V(12, 0, 0) }, hip = V(0.08, -0.12, 0.25), hipRot = V(4, -14, 0), feet = { V(-0.15, 0, -0.6), V(0.15, 0, 0.45) }, ease = "out" }),
 				A(0.37, V(1.65, 1.95, -0.2), V(0, 0.9, 0.3), V(0, 0.3, -0.9), { waist = V(0, -8, 0), head = V(2, 6, 0), pole = V(1, -0.2, 0.1), leftFree = { V(30, 0, -14), V(20, 0, 0) }, hip = V(0.04, -0.16, 0), hipRot = V(0, -3, 0), feet = { V(-0.15, 0, -0.6), V(0.15, 0, 0.45) }, ease = "in" }),
@@ -280,8 +284,8 @@ return function(Builder, Config)
 			} },
 			{ name = name .. "_Place", priority = Action, stance = true, markers = { Release = 0.52 }, keys = {
 				copy(idle, { t = 0 }),
-				A(0.42, V(0.75, -1.05, -1.5), V(0, 1, 0), V(-0.1, 0, -1), { waist = V(-36, 6, 0), head = V(10, 0, 0), leftFree = { V(20, 0, -12), V(40, 0, 0) }, hip = V(0, -0.95, 0.1), hipRot = V(-14, 0, 0), feet = { V(-0.2, 0, -0.5), V(0.2, 0, 0.6) }, ease = "inout" }),
-				A(0.52, V(0.75, -1.12, -1.5), V(0, 1, 0), V(-0.1, 0, -1), { waist = V(-37, 6, 0), head = V(10, 0, 0), leftFree = { V(20, 0, -12), V(40, 0, 0) }, hip = V(0, -0.98, 0.1), hipRot = V(-14, 0, 0), feet = { V(-0.2, 0, -0.5), V(0.2, 0, 0.6) } }),
+				A(0.42, V(0.75, -0.95, -1.5), V(0, 1, 0), V(-0.1, 0, -1), { waist = V(-36, 6, 0), head = V(10, 0, 0), leftFree = { V(20, 0, -12), V(40, 0, 0) }, hip = V(0, -0.95, 0.1), hipRot = V(-14, 0, 0), feet = { V(-0.2, 0, -0.5), V(0.2, 0, 0.6) }, ease = "inout" }),
+				A(0.52, V(0.75, -0.99, -1.5), V(0, 1, 0), V(-0.1, 0, -1), { waist = V(-37, 6, 0), head = V(10, 0, 0), leftFree = { V(20, 0, -12), V(40, 0, 0) }, hip = V(0, -0.98, 0.1), hipRot = V(-14, 0, 0), feet = { V(-0.2, 0, -0.5), V(0.2, 0, 0.6) } }),
 				A(0.68, V(0.95, -0.75, -1.2), V(0, 0.9, -0.4), V(-0.1, -0.4, -0.9), { waist = V(-22, 2, 0), head = V(2, 0, 0), leftFree = { V(16, 0, -10), V(30, 0, 0) }, hip = V(0, -0.6, 0.15), hipRot = V(-8, 0, 0), feet = { V(-0.2, 0, -0.5), V(0.2, 0, 0.6) }, ease = "in" }),
 				copy(idle, { t = 1.0, ease = "out" }),
 			} } }

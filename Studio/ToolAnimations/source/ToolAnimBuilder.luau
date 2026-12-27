@@ -41,6 +41,7 @@ export type Clip = {
 	stance: boolean?,
 	jitter: { number }?, -- shake size (studs), shakes per second
 	parts: { [string]: (number) -> CFrame }?, -- moving parts of the tool itself
+	smooth: { number }?, -- average the holding arm, except at these times
 }
 
 local function rot(v: Vector3): CFrame
@@ -163,8 +164,33 @@ local function sample(keys: { Key }, t: number)
 	}
 end
 
+-- The left hand may spin round the handle to keep the wrist straight.
+local function leftFrame(torso: CFrame, tool: CFrame, left: CFrame): CFrame
+	local frame = tool * left
+	local shoulder = torso * Vector3.new(-0.9716, 0.5975, 0)
+	local front = flat(frame.Position - shoulder, frame.UpVector)
+	if front.Magnitude > 0.05 then return Builder.tool(frame.Position, frame.UpVector, front) end
+	return frame
+end
+
+local function short(torso: CFrame, side: number, frame: CFrame): Vector3
+	local reach = frame * GRIP:Inverse() * WRIST - torso * Vector3.new(side * 0.9716, 0.5975, 0)
+	return reach.Unit * (math.clamp(reach.Magnitude, 0.66, 1.64) - reach.Magnitude)
+end
+
+-- Slides the tool until the hands reach their handles, so they never slip off between keys.
+local function reachable(torso: CFrame, tool: CFrame, left: CFrame?): CFrame
+	for _ = 1, 40 do
+		local push = short(torso, 1, tool)
+		if left then push += short(torso, -1, leftFrame(torso, tool, left)) end
+		if push.Magnitude < 0.002 then break end
+		tool = CFrame.new(push * 0.5) * tool
+	end
+	return tool
+end
+
 -- Joint transforms (by part name) for one moment of a clip.
-function Builder.pose(clip: Clip, t: number, stats: any?): { [string]: CFrame }
+local function rawPose(clip: Clip, t: number, stats: any?): { [string]: CFrame }
 	local s = sample(clip.keys, t)
 	if clip.jitter then
 		local size, w = clip.jitter[1], t * clip.jitter[2] * math.pi * 2
@@ -172,19 +198,19 @@ function Builder.pose(clip: Clip, t: number, stats: any?): { [string]: CFrame }
 	end
 	local waist = rot(s.waist)
 	local torso = CFrame.new(WAIST) * waist * CFrame.new(0, 0.849, 0)
+	if not (stats and stats.push) then
+		local one = reachable(torso, s.tool, nil)
+		local both = s.left and s.lw > 0 and reachable(torso, s.tool, s.left) or one
+		s.tool = one:Lerp(both, s.lw)
+		if s.lw < 1 then s.tool = reachable(torso, s.tool, nil) end
+	end
 	local out: { [string]: CFrame } = {}
 	out.UpperTorso = waist
 	out.Head = rot(s.head)
 	out.RightUpperArm, out.RightLowerArm, out.RightHand = solveArm(torso, 1, s.tool, s.pole, stats)
 	local fu, fl, fh = rot(s.free[1]), rot(s.free[2]), CFrame.identity
 	if s.left and s.lw > 0 then
-		local frame = s.tool * s.left
-		-- the left hand may spin round the handle to keep the wrist straight
-		local shoulder = torso * Vector3.new(-0.9716, 0.5975, 0)
-		local front = flat(frame.Position - shoulder, frame.UpVector)
-		if front.Magnitude > 0.05 then
-			frame = Builder.tool(frame.Position, frame.UpVector, front)
-		end
+		local frame = leftFrame(torso, s.tool, s.left)
 		local u, l, h = solveArm(torso, -1, frame, s.leftPole, s.lw > 0.98 and stats or nil)
 		fu, fl, fh = fu:Lerp(u, s.lw), fl:Lerp(l, s.lw), fh:Lerp(h, s.lw)
 	end
@@ -197,6 +223,26 @@ function Builder.pose(clip: Clip, t: number, stats: any?): { [string]: CFrame }
 	if clip.parts then
 		for name, move in clip.parts do out[name] = move(t) end
 	end
+	return out
+end
+
+-- Clips with smooth = { times } get the holding arm averaged over a few frames, so the shoulder and
+-- wrist never whip round when the tool passes close to the body. The tool is fixed to that hand, so
+-- the grip stays exact. The window closes at the listed times and at both ends of the clip.
+function Builder.pose(clip: Clip, t: number, stats: any?): { [string]: CFrame }
+	local out = rawPose(clip, t, stats)
+	if not clip.smooth then return out end
+	local h = math.min(0.09, t, clip.keys[#clip.keys].t - t)
+	for _, at in clip.smooth do h = math.min(h, math.abs(t - at)) end
+	if h <= 0.001 then return out end
+	local sum: { [string]: CFrame } = {}
+	for i = 1, 9 do
+		local p = rawPose(clip, t + h * (i - 5) / 4)
+		for _, n in { "RightUpperArm", "RightLowerArm", "RightHand" } do
+			sum[n] = i == 1 and p[n] or sum[n]:Lerp(p[n], 1 / i)
+		end
+	end
+	for n, cf in sum do out[n] = cf end
 	return out
 end
 

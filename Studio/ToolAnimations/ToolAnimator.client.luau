@@ -1,6 +1,7 @@
 --!strict
 -- Plays the tool animations for the local player: equip, idle, swing / cut, unequip.
 -- Axes: click to chop. Saws: hold to cut, let go to stop. Chainsaw: revs, then cuts while held.
+-- Dynamite: tap to place it, hold to throw it.
 
 local AnimationClipProvider = game:GetService("AnimationClipProvider")
 local Players = game:GetService("Players")
@@ -12,6 +13,7 @@ local Sequencer = require(ReplicatedStorage:WaitForChild("ToolSequencer")) :: an
 local Ids = require(ReplicatedStorage:WaitForChild("ToolAnimIds")) :: { [string]: string }
 local Sequences = ReplicatedStorage:WaitForChild("ToolAnimations")
 local player = Players.LocalPlayer
+local HOLD_TO_THROW = 0.22 -- seconds
 
 local animations: { [string]: Animation } = {}
 local function getAnimation(model: string, clip: string): Animation?
@@ -38,6 +40,7 @@ local function onCharacter(character: Model)
 	local tracks: { [string]: AnimationTrack } = {}
 	local connections: { RBXScriptConnection } = {}
 	local cutting = false
+	local pressed: string? = nil -- dynamite held down, not yet placed or thrown
 
 	local function track(name: string, clip: string): AnimationTrack?
 		local model = Config[name].Model
@@ -74,18 +77,49 @@ local function onCharacter(character: Model)
 		unequipStart = function(name: string)
 			stopCut(name)
 			stop(name, "Swing", 0.1)
-			stop(name, "Swing_Stance", 0.1)
+			pressed = nil
+			for _, clip in { "Swing_Stance", "Throw", "Throw_Stance", "Place", "Place_Stance" } do stop(name, clip, 0.1) end
 			play(name, "Unequip", 0.1)
 			stop(name, "Idle", 0.2)
 		end,
 	})
 
+	local root = character:WaitForChild("HumanoidRootPart") :: BasePart
+	local function speed(): number
+		return (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
+	end
 	local function still(): boolean
-		return humanoid.MoveDirection.Magnitude < 0.05 and humanoid.FloorMaterial ~= Enum.Material.Air
+		return humanoid.MoveDirection.Magnitude < 0.05 and speed() < 1.5 and humanoid.FloorMaterial ~= Enum.Material.Air
+	end
+
+	local function letGo(name: string, clip: string)
+		pressed = nil
+		if not sequencer:ready() or sequencer.holding ~= name then return end
+		local motion = play(name, clip, 0.08)
+		if not motion then return end
+		play(name, clip .. "_Stance", 0.08)
+		motion:GetMarkerReachedSignal("Release"):Once(function()
+			local held = character:FindFirstChild("CarriedBelt")
+			local grip = held and (held :: Model).PrimaryPart
+			if grip then ReplicatedStorage.ReleaseDynamite:FireServer(clip == "Throw", grip.CFrame) end
+		end)
+	end
+	local function press(name: string)
+		for _, clip in { "Throw", "Place" } do
+			local busy = track(name, clip)
+			if busy and busy.IsPlaying then return end
+		end
+		pressed = name
+		task.wait(HOLD_TO_THROW)
+		if pressed == name then letGo(name, "Throw") end
 	end
 
 	local function use(name: string)
 		if not sequencer:ready() or sequencer.holding ~= name then return end
+		if Config[name].Kind == "Dynamite" then
+			press(name)
+			return
+		end
 		if Config[name].Kind == "Axe" then
 			local swing = track(name, "Swing")
 			if not swing or swing.IsPlaying then return end
@@ -109,7 +143,10 @@ local function onCharacter(character: Model)
 		if wired[tool] then return end
 		wired[tool] = true
 		table.insert(connections, tool.Activated:Connect(function() use(tool.Name) end))
-		table.insert(connections, tool.Deactivated:Connect(function() stopCut(tool.Name) end))
+		table.insert(connections, tool.Deactivated:Connect(function()
+			if pressed == tool.Name then letGo(tool.Name, "Place") end
+			stopCut(tool.Name)
+		end))
 	end
 	table.insert(connections, character.ChildAdded:Connect(function(item)
 		if item:IsA("Tool") and Config[item.Name] then
@@ -130,9 +167,11 @@ local function onCharacter(character: Model)
 		if not still() then
 			stop(name, "Swing_Stance", 0.12)
 			stop(name, "Cut_Stance", 0.12)
+			stop(name, "Throw_Stance", 0.12)
+			stop(name, "Place_Stance", 0.12)
 		end
 		local idle = track(name, "Idle")
-		if idle and idle.IsPlaying then idle:AdjustSpeed(1 + 4 * math.min(humanoid.MoveDirection.Magnitude, 1)) end
+		if idle and idle.IsPlaying then idle:AdjustSpeed(1 + 4 * math.min(speed() / 16, 1.5)) end
 	end))
 	table.insert(connections, character.AncestryChanged:Connect(function(_, parent)
 		if parent then return end
