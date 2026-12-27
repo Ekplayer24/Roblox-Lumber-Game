@@ -33,10 +33,10 @@ Each tone needs one start and one seamless loop.
 |---|---|---|---|
 | E1 | Light petrol (pickups) | 9125349929 (verified) | 9125349929 (verified) |
 | E2 | Heavy diesel (haulers, trucks) | 9112971190 (verified) | 9112971190 (verified) |
-| E3 | Forklift | Pending | Pending |
+| E3 | Forklift | 135684850643811 (verified) | 135684850643811 (verified) |
 | E4 | Small high-rev (ATV, buggy) | 9125609442 (verified) | 9125609442 (verified) |
 | E5 | Helicopter rotor | 9125390124 (verified) | 9125390124 (verified) |
-| E6 | Heavy machinery (forestry plant) | Pending | Pending |
+| E6 | Heavy machinery (forestry plant) | 5306143177 (verified) | 5306143177 (verified) |
 
 ### Per-vehicle engine table
 
@@ -82,11 +82,12 @@ Every row has its own base tone and pitch pairing. Slots take a vehicle name as 
 | E1 | 2003 Dodge Ram truck start and long idle (73 s) | 9125349929 (verified) | https://create.roblox.com/store/asset/9125349929 | Start section once, then loop a steady idle section |
 | E1 alternate | 2003 Dodge Ram truck start and idle, short take (25 s) | 9125350177 (verified) | https://create.roblox.com/store/asset/9125350177 | Shorter option for E1 |
 | E2 | 1979 Mack semi truck (131 s) | 9112971190 (verified) | https://create.roblox.com/store/asset/9112971190 | Opens with a failed jump start; pick a clean start and idle section |
+| E3 | Forklift engine (5 s) | 135684850643811 (verified) | https://create.roblox.com/store/asset/135684850643811 | Community upload, source unconfirmed; fades in, so loop from about 1.5 s; no separate ignition start |
 | Alternate | 1978 Chevy Impala start, rev, idle, off (26 s) | 9112969258 (verified) | https://create.roblox.com/store/asset/9112969258 | Not assigned to a tone |
 | E4 | Honda Elite scooter (11 s) | 9125609442 (verified) | https://create.roblox.com/store/asset/9125609442 | Includes failed starts; pick the restart and idle section |
 | E5 | Bell Huey helicopter overhead pass (26 s) | 9125390124 (verified) | https://create.roblox.com/store/asset/9125390124 | A fly-by with Doppler shift; check that a steady section loops cleanly |
+| E6 | Tractor engine idle loop (5 s) | 5306143177 (verified) | https://create.roblox.com/store/asset/5306143177 | Community upload, source unconfirmed; steady level across the loop; no separate ignition start |
 
-E3 (forklift) and E6 (heavy machinery) have no verified sound yet and stay Pending.
 
 ## Chopping
 
