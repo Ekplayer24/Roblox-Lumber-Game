@@ -83,11 +83,11 @@ local function solveArm(torso: CFrame, side: number, frame: CFrame, pole: Vector
 	local shoulder = torso * Vector3.new(side * 0.9716, 0.5975, 0)
 	local u = Vector3.new(side * UPPER_ARM.X, UPPER_ARM.Y, 0)
 	local reach = wrist - shoulder
-	local d = math.clamp(reach.Magnitude, 0.75, 1.655)
+	local d = math.clamp(reach.Magnitude, 0.64, 1.655)
 	if stats then
 		local off = math.abs(reach.Magnitude - d)
 		if side > 0 then stats.right = math.max(stats.right, off) else stats.left = math.max(stats.left, off) end
-		if stats.push then stats.push += reach.Unit * (math.clamp(reach.Magnitude, 0.8, 1.63) - reach.Magnitude) end
+		if stats.push then stats.push += reach.Unit * (math.clamp(reach.Magnitude, 0.74, 1.63) - reach.Magnitude) end
 	end
 	local dir = reach.Unit
 	local c = math.clamp((d * d - u:Dot(u) - FOREARM * FOREARM) / (2 * FOREARM * 0.7739), -1, 1)

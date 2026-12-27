@@ -20,7 +20,7 @@ export type ToolInfo = {
 	Tilt: number?,
 }
 
-local BACK = frame(Vector3.new(0.72, 0.85, 0.74), Vector3.new(-0.5, -0.87, 0), Vector3.new(-0.87, 0.5, 0))
+local BACK = frame(Vector3.new(0.74, 0.95, 0.78), Vector3.new(-0.5, -0.87, 0), Vector3.new(-0.87, 0.5, 0))
 
 local function axe(model: string, slow: number): ToolInfo
 	return { Model = model, Kind = "Axe", Slot = "Back", Holster = BACK, GrabTime = 0.23 * slow, StowTime = 0.43 * slow }
