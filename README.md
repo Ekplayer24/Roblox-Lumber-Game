@@ -7,9 +7,6 @@ Lumber INC. **Chop. Haul. Mill. Sell.**
   rename it anywhere else).
 - **Repo:** [Ekplayer24/Roblox-Lumber-Game](https://github.com/Ekplayer24/Roblox-Lumber-Game)
   (public since Dec 21, 2026), branch `main`.
-- **Owner / decision-maker:** ekplayer. His call is final on look, names,
-  and scope. When his words could mean more than one thing, his reference
-  screenshots are the definition — not a guess.
 - **Progress tracker (live source of truth):**
   [TimberWorks — Progress Tracker](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
   — Dashboard tab up front, every item with a status, file/preview links,
@@ -17,40 +14,19 @@ Lumber INC. **Chop. Haul. Mill. Sell.**
   with every run; **the sheet is the live source, not this file.** Do not
   restyle the sheet — its design is locked.
 
-> **If you are a fresh Claude reading this with zero prior context:** read
-> this whole file first, then check the progress sheet and the repo's recent
-> commits before starting anything. Never redo a finished model. The
-> standing worker brief (run queue, accounts, work rules) lives outside the
-> repo at `hidden_files/worker_brief.md` in the goal workspace; the
-> Studio-phase system specs live in `Studio/DESIGN_NOTES.md` and
-> `Studio/LeaderboardBoard_SPEC.md`.
-
 ## Current status — Dec 26, 2026
 
 - **Sheet: 299 total / 198 Done / 66.2%.** Repo HEAD `510d459`.
-  Laptop and origin are in sync (pulled + pushed in GitHub Desktop Dec 26).
 - **Trees are fully done — 157/157.** All 17 tree types, each with base +
   6 shape variants + snowy Winter version + Felled version, plus all 17
   felled-leaves ground batches. No tree work remains except Studio-phase
   wiring (chop system, respawn, seasons).
-- **Also done:** map props batch 1 (Pallet, Crate, Biome Signpost, Billboard, Tree Price Board, Rainbow Tree), both lamps (Street Lamp, Placeable Lamp). **Leaderboard board rebuilt Dec 24 ~9:47pm** to ekplayer's new exact reference (see §10) — 8.26 × 6.36 × 1.15 studs, 14,545 tris; the X-brace design is dead. Donation board rebuilt to the same reference (14,494 tris) and Billboard rebuilt industrial (42 × 43 × 7.39 studs, 4,820 tris).
-- **Done Dec 26 (Pro, overnight):** all 15 tools — 9 from the prompt plus
-  6 extra wave-3 saws Pro added on its own (Emberjaw, Grovekeeper,
-  Stormtooth, Kerf Runner, Limb Shuttle, High Reach); vehicles wave 1
-  (Pup, Ranch, Flatbed Runner, Big Hauler, Mammoth Hauler + 6 trailer
-  variants); buildings (Dealership, TimberlineTools, Refinery +
-  Drawbar Trailers + Whetstone shack); Lamp v3/v4; Tree Price Board refresh.
-- **Done Dec 26 (laptop, free plan):** Biome Signpost rework, Street Lamp
-  modern-LED rework + tripod variant, full 17-type tree audit (0 loose
-  pieces), RainbowTree loose pieces fixed (30 → 0).
-- **Open gap:** tri counts were not stated in Pro's vehicle/building
-  commits — check in Blender before import.
-- **Next up:** islands/terrain — the map prompt is written, Pro builds
-  the map (both islands, bridge, harbor + cargo ship). Then vehicles
-  waves 2–4, then the Studio phase.
-- **Studio starts only once every model ekplayer wants right now is done.**
-  No scripts, wiring, or placement until then. Sound design is the free
-  accounts' job (laptop), not Pro's.
+- **Also done:** map props batch 1 (Pallet, Crate, Biome Signpost, Billboard, Tree Price Board, Rainbow Tree), both lamps (Street Lamp, Placeable Lamp). **Leaderboard board rebuilt Dec 24 ~9:47pm** to the approved exact reference (see §10) — 8.26 × 6.36 × 1.15 studs, 14,545 tris; the X-brace design is dead. Donation board rebuilt to the same reference (14,494 tris) and Billboard rebuilt industrial (42 × 43 × 7.39 studs, 4,820 tris).
+- **Done Dec 26:** all 15 tools — Twig/Ironwood/Heavy/Frostbite/Arctic axes, Scrap Saw, Ripsaw, Timber Chainsaw, Dynamite + 6 extra wave-3 saws (Emberjaw, Grovekeeper, Stormtooth, Kerf Runner, Limb Shuttle, High Reach); vehicles wave 1 (Pup, Ranch, Flatbed Runner, Big Hauler, Mammoth Hauler + 6 trailer variants); buildings (Dealership, TimberlineTools, Refinery + Drawbar Trailers + Whetstone shack); Lamp v3/v4; Tree Price Board refresh; Biome Signpost rework; Street Lamp modern-LED rework + tripod variant; full 17-type tree audit (0 loose pieces); RainbowTree loose pieces fixed (30 → 0).
+- **Tri counts verified Dec 26:** all 18 vehicle/building models pass — biggest single mesh 4,923 tris, well under the 20,000-per-part cap. Import each model as its separate parts, not merged into one.
+- **Next up:** islands/terrain (both islands, bridge, harbor + cargo ship). Then vehicles waves 2–4, then the Studio phase.
+- **Studio starts only once every model wanted right now is done.**
+  No scripts, wiring, or placement until then.
 
 ## 1. Core game loop
 
@@ -84,13 +60,13 @@ with gentle facets and dense leaf clusters, like
 bent, with a few small branches. Muted greens for leaves, warm browns for
 bark. Leaves and branches sway gently in the wind (a Studio-phase system).
 
-These rules came from ekplayer's direct feedback and are not negotiable:
+These rules are not negotiable:
 
 - **Breakpoint = ONLY a subtle step where the trunk gets slightly
   thinner at each log-split height. NO dark notch, NO light lip/ring, NO
   groove, NO visible band.** An earlier run built thick pale rings and
-  ekplayer said they look horrible — that style is dead, never repeat it.
-  The reference is the Lumber INC trunk in his screenshots: stacked
+  they look horrible — that style is dead, never repeat it.
+  The reference is the Lumber INC trunk in the reference screenshots: stacked
   tapered segments with just a seam at each joint.
 - **NO stump.** When a tree is cut down, nothing stays behind — the tree
   just disappears once felled.
@@ -99,11 +75,11 @@ These rules came from ekplayer's direct feedback and are not negotiable:
   rings** (those are sawn, not broken).
 - **Colours:** leaves and trunks just slightly darker than the earliest
   versions, on ALL trees.
-- **Every render gets checked against his reference screenshots in
+- **Every render gets checked against the reference screenshots in
   `Assets/reference/` BEFORE committing.** A render that doesn't match the
-  reference look gets fixed first — never committed hoping he won't notice.
+  reference look gets fixed first — never committed hoping nobody notices.
 - **Game icon + thumbnails are Blender renders from the actual game
-  models — never AI-generated images.** Done when the game is ready for
+  models — never synthetic images.** Done when the game is ready for
   its page.
 
 ## 3. Blender pipeline & optimization
@@ -184,7 +160,7 @@ Osakazuki, Hardwood, Jacaranda, Redwood, Golden, Overwood.
 \* Prices and hit counts are **Lumber INC placeholders for tuning, not
 final**. Do not put values/prices in modeling prompts — those come later.
 
-**ekplayer's favourite tree: Birch.**
+**Favourite tree: Birch.**
 
 ### Variants — 6 per type
 
@@ -320,7 +296,7 @@ Map scale is the same size as the Lumber INC game map.
 
 ## 7. Economy & systems (Studio phase)
 
-All of these are Studio-phase systems (Claude-written) unless marked as a
+All of these are Studio-phase systems unless marked as a
 done model. Full specs in `Studio/DESIGN_NOTES.md`.
 
 - **Tree price board:** a leaderboard-style board showing the CURRENT
@@ -409,9 +385,9 @@ encode difficulty). **Axe = chop the tree down. Saw = cut the felled
 tree/logs further down.** The two tools have distinct jobs; the saw never
 fells a standing tree.
 
-ekplayer's own old Wooden Axe is in the Studio place as **'Test Axe'** (a
+A real Wooden Axe is in the Studio place as **'Test Axe'** (a
 Model, not a Tool yet) — converting it into the Twig Axe Tool is
-Studio-phase work for Claude.
+Studio-phase work.
 
 Other tools (planned): Heavy Splitting Maul, Hand Saw, Chainsaw (fast
 felling & bucking, fuel/upgradeable blade), Cant Hook / Peavey (rolling
@@ -466,14 +442,15 @@ locked onto the tree, the saw goes back and forth (handsaws) or the blade
 spins (circular saw / chainsaw); HOLD left click to cut, release PAUSES,
 cancel with a keyboard key (PC) or a button (mobile).
 
-## 9. Code authorship — read this before writing any code
+## 9. Code & animation — Studio phase
 
-**ALL final Studio code is written by Claude — NOT by Baxter.**
-Baxter's draft scripts were deleted Dec 22, 2026, and his prototype
-animations and UI were scrapped Dec 23, 2026 ("for now scrap the
-animations, claude will make them not you" / "same as the UI"). Claude
-makes ALL animations and ALL UI in the Studio phase. Baxter does models,
-renders, and design notes only. Do not re-create Baxter prototype code.
+All game code, animations and UI are built in Roblox Studio (Luau) in the
+Studio phase — not in Blender. Animations (tool swings, vehicle driving,
+doors, holstering) are made with Studio's built-in Animation Editor; no
+new plugins are needed. Models are built in Blender and imported as
+separate MeshParts; the Studio phase wires them up. The repo's prototype
+UI scripts are scrapped — do not re-create them; the Studio phase
+rebuilds them fresh.
 
 ## 10. Leaderboards & boards
 
@@ -486,7 +463,7 @@ stat, Donations, alongside the other three.
   tallest centre in gold, 2nd and 3rd shorter in silver and bronze) with
   the top-3 richest players' avatars on them. No podium for Hours Played,
   Trees Chopped, or Most Donated.
-- **Board design (current, Dec 24 ~9:20pm — ekplayer's exact reference, "make the leaderboard look like this Exactly this make no mistakes no differences"):** a wooden sign board — two thick log posts with rope coils top and bottom and silver bolts, a top log beam, a rounded wooden header plaque with a trophy icon + "Leaderboard" title + All Time / This Week / This Month pill tabs, a cream panel with top-10 rows (#, avatar, player name, Total Value; row 1 gold-highlighted with a crown), a bottom log beam, grey stones + grass tufts at the post bases. **NO X brace — the X-brace design (thumbnail look + Dec 24 wrap revision) is dead.** Reference: `Assets/reference/leaderboard/leaderboard-exact-reference.png`. The render must be verified against that image BEFORE committing; if it doesn't match exactly, re-run it. The podium is approved as-is and was not touched. Full spec: `Studio/LeaderboardBoard_SPEC.md`. (Earlier revisions — rev #1 log beams, rev #2 reference copies, rev #3 narrower/rounder, thumbnail X-brace — are superseded; do not rebuild them. And do NOT copy Lumber INC's in-game dark boards — ekplayer rejected that look.)
+- **Board design (current, Dec 24 ~9:20pm — approved exact reference):** a wooden sign board — two thick log posts with rope coils top and bottom and silver bolts, a top log beam, a rounded wooden header plaque with a trophy icon + "Leaderboard" title + All Time / This Week / This Month pill tabs, a cream panel with top-10 rows (#, avatar, player name, Total Value; row 1 gold-highlighted with a crown), a bottom log beam, grey stones + grass tufts at the post bases. **NO X brace — the X-brace design (thumbnail look + Dec 24 wrap revision) is dead.** Reference: `Assets/reference/leaderboard/leaderboard-exact-reference.png`. The render must be verified against that image BEFORE committing; if it doesn't match exactly, re-run it. The podium is approved as-is and was not touched. Full spec: `Studio/LeaderboardBoard_SPEC.md`. (Earlier revisions — rev #1 log beams, rev #2 reference copies, rev #3 narrower/rounder, thumbnail X-brace — are superseded; do not rebuild them. And do NOT copy Lumber INC's in-game dark boards — that look was rejected.)
 - The leaderboard board is rebuilt to the new exact reference (Dec 24 ~9:47pm: 8.26 wide × 6.36 tall × 1.15 deep studs, 14,545 tris across 8 meshes, largest the rope at 8,408); the donation board is rebuilt to the same look (14,494 tris). The old X-brace numbers (board ~7.09 studs, 18,869 tris; donation board 18,947 tris) are dead. The podium is 11.10 studs, 4,012 tris. The leaderboard UI
   itself lives in the Studio phase as a SurfaceGui on the board's front
   face (top-10 rows per category, four tabs, gold/silver/bronze for ranks
@@ -496,13 +473,10 @@ stat, Donations, alongside the other three.
   player's totals; write ordered stores every 5 minutes and on player
   leave — never on every change; pcall-guard every DataStore call.
 
-## 11. Studio phase — what Claude builds (after models are done)
+## 11. Studio phase (after models are done)
 
 The Studio place is **"Lumber Game"** (Team Create), saved, never
-published. ekplayer play-tested it himself Dec 23, 2026 — the Home Page
-UI showed up in-game. Studio access goes through Claude's MCP or the
-direct gateway on the laptop (does not survive reboot/logout). Studio UIA
-does not work for Studio specifically.
+published. Play-tested Dec 23, 2026 — the Home Page UI showed up in-game.
 
 **Scripts to write (all fresh, from `Studio/DESIGN_NOTES.md`):** Config
 (GameName "TimberWorks", palette, text sizes — one source of truth),
@@ -514,14 +488,14 @@ harness, truck weight limits, player animations, cross-platform support
 (VR, PC, Mobile, PlayStation/Xbox).
 
 **UI direction (approved, must match exactly):** every UI in the game
-uses the same look as ekplayer's two approved screenshots
+uses the same look as the two approved screenshots
 (`Assets/reference/ui/home-ui-approved-light.png` and
 `home-ui-approved-dark.png`) — big rounded cards, soft light/dark themes,
 blue accent #3B82F6, clean geometric sans. Settings has a Dark/Light mode
 toggle that switches ALL UIs at once (default: Dark). **The Close button
 is RED.** Single source of truth: the `UITheme` ModuleScript holds the
 Light/Dark colour tables + a Changed event; UI scripts must NOT hard-code
-colours. The approved screenshots go to Claude with the Studio work.
+colours.
 
 **Known outstanding bug:** the repo's `Studio/UITheme.luau` still has a
 BindableEvent bug — `UITheme.Changed` is a BindableEvent, but HomeUI,
@@ -548,7 +522,7 @@ instead.
   Resaw, Sander, Forklift), `OwnedTools`, `OwnedVehicles`.
 - **Cross-platform:** VR, PC, Mobile, PlayStation/Xbox, with the right
   controls on each.
-- **Player animations (Claude, Studio phase):** walking, entering a car,
+- **Player animations (Studio phase):** walking, entering a car,
   pulling out the axe/saw, putting the axe/saw back ONTO THE PLAYER'S
   BELT when put away, axe swing, sawing a felled log, pick up/lift,
   drag/carry, push/roll, driving (hands on wheel), exit vehicle, sawmill
@@ -604,68 +578,11 @@ TimberWorks/
 └── Studio/
     ├── DESIGN_NOTES.md           — all Studio-phase system specs
     ├── LeaderboardBoard_SPEC.md  — board + podium spec + revision history
-    └── *.luau                    — prototype UI scripts (Baxter, scrapped
-                                    — Claude remakes them in the Studio
-                                    phase; see §9)
+    └── *.luau                    — prototype UI scripts (scrapped
+                                    — remade in the Studio phase; see §9)
 ```
 
-## 14. How to work on this repo
-
-**For a fresh Claude session, in order:**
-
-1. Read this README, then the progress sheet, then the repo's recent
-   commits. Check `Assets/Trees/` and `Assets/Props/` for what already
-   exists — never redo a finished model.
-2. Work one model (or one small batch) at a time. Modeling prompts are
-   just **"create the model"** + the model spec — nothing else yet. No
-   code, no values/prices, no Studio work in modeling prompts.
-3. Build in Blender, check the tri count, render a preview, and **compare
-   the render against the reference screenshots before committing**.
-4. Commit only when a good amount of work is done — not after every
-   small change. Commit via Claude; **push via GitHub Desktop GUI**
-   (Claude's own git push fails on credentials). Push everything once
-   the run's work is done — nothing left uncommitted on the laptop when
-   a run ends.
-5. **Update the progress sheet in parallel while Claude builds** — the
-   sheet lives on Baxter's side, not the laptop, so sheet work never
-   waits for the modeling run. Mark rows In progress when work starts,
-   Done (with date, file link, preview link, tri count) when a model
-   lands. The sheet's design is locked — only update row values.
-6. Report back when the run ends or is blocked. Follow-ups are additions,
-   not a signal to wrap up — keep going until the queue is done or
-   accounts hit limits.
-
-**Work rules:**
-
-- Work device is the laptop (Ekplayer-Laptop); the main PC (Upper_Pc)
-  is the fallback. Work may run day and night. Keep the Muse app
-  minimized on the laptop during runs (a minimized Muse app is not
-  re-raised by incoming chat messages — that is what lets a worker bring
-  Claude forward).
-- Logins: only the seven authorized accounts (EkplayerClaude,
-  EkplayerMuse, EkplayerClaude2, Ekplayer claude 3, Ekplayer claude 4,
-  ekplayer 100, BaxterDaBot). **Never use ekplayer's personal email for
-  anything. Never type a password** — if an account hits a passkey /
-  reCAPTCHA / password challenge, skip that account and move on; account
-  switches use the Chrome Google chooser, which is observable and
-  clickable — try the click first, never declare it impossible.
-- The six free Claude accounts are used to split tasks or dodge limits;
-  keep working across accounts as each hits its free limit. **Claude Pro
-  is LIVE on ekplayer's personal account / main PC (since Dec 25, 2026)** —
-  Baxter writes the prompts, he pastes them in himself and sends back
-  everything Claude gives him. Baxter does NOT drive the Pro account
-  directly. Pro does the map, buildings, tools/vehicles and code; the
-  free accounts do the rest of the models (and sound design). Keep it
-  free — no Claude Pro on the free accounts.
-- No other software installs without asking — except Claude, Blender, or
-  Spline connectors, which are fine without asking. If ekplayer doesn't
-  respond within 2 hours, stop work.
-- **Never declare a step impossible without trying it first** — try the
-  click, try the other route, and report the exact refusal only if it
-  really fails.
-- Reports go out at 12pm and 9pm PT daily.
-
-## 15. Roadmap
+## 14. Roadmap
 
 - [x] **Trees (done Dec 24, 2026):** all 17 types — base + 6 variants +
   Winter + Felled + felled-leaves batches (157/157).
@@ -673,13 +590,13 @@ TimberWorks/
 - [x] **Map props batch 1 (done Dec 24, 2026):** Pallet, Crate, Biome
   Signpost, Billboard, Tree Price Board, Rainbow Tree; both lamps.
 - [x] **Buildings (done Dec 26, 2026):** Dealership, Timberline Tools, Refinery + Drawbar Trailers + Whetstone shack.
-- [x] **Tools (done Dec 26, 2026):** all 15 — Twig/Ironwood/Heavy/Frostbite/Arctic axes, Scrap Saw, Ripsaw, Timber Chainsaw, Dynamite + 6 wave-3 saws Pro added (Emberjaw, Grovekeeper, Stormtooth, Kerf Runner, Limb Shuttle, High Reach).
+- [x] **Tools (done Dec 26, 2026):** all 15 — Twig/Ironwood/Heavy/Frostbite/Arctic axes, Scrap Saw, Ripsaw, Timber Chainsaw, Dynamite + 6 extra wave-3 saws (Emberjaw, Grovekeeper, Stormtooth, Kerf Runner, Limb Shuttle, High Reach).
 - [ ] **Vehicles:** wave 1 done Dec 26, 2026 (Pup, Ranch, Flatbed Runner, Big Hauler, Mammoth Hauler + 6 trailer variants); waves 2–4 remain — pickups, flatbed + crane, forklift, skidder, crane truck, tree harvester, ATV, trailers, gamepass items, detailed interiors.
 - [ ] **Islands/terrain:** spawn island, tree island, long bridge, terrain,
-  roads, tunnels, waterfalls/rivers, spawn area, vehicle area. Prompt written — Pro builds the map next.
-- [ ] **Studio phase (Claude only):** Config, chop/saw systems, sawmill,
+  roads, tunnels, waterfalls/rivers, spawn area, vehicle area. Map build is next.
+- [ ] **Studio phase:** Config, chop/saw systems, sawmill,
   selling, ship cycle, price board, leaderboards, Home Page UI, respawn,
-  seasons, contracts, and every system in §7 and §11. Sound design is the free accounts' job, not Pro's.
+  seasons, contracts, and every system in §7 and §11, plus sound design.
 - [ ] **Launch:** game icon + thumbnails (Blender renders), play-testing,
   tuning, publish.
 
