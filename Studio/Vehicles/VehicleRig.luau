@@ -100,6 +100,7 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 	chassis.CanCollide = false
 	chassis.CanTouch = false
 	chassis.CanQuery = false
+	chassis.RootPriority = 127 -- otherwise sitting down moves the truck to the player
 	local volume = chassis.Size.X * chassis.Size.Y * chassis.Size.Z
 	chassis.CustomPhysicalProperties = PhysicalProperties.new(math.clamp(driving.ChassisMass / volume, 0.01, 100), 0.5, 0)
 	chassis.Parent = model
@@ -113,6 +114,7 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 		weld(chassis, part)
 	end
 
+	local boxes: { Part } = {}
 	local function box(name: string, min: Vector3, max: Vector3): Part
 		local p = Instance.new("Part")
 		p.Name = name
@@ -124,6 +126,7 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 		p.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.4, 0, 1, 1)
 		weld(chassis, p)
 		p.Parent = model
+		table.insert(boxes, p)
 		return p
 	end
 
@@ -188,6 +191,14 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 		w.Part0 = roller
 		w.Part1 = mesh
 		w.Parent = mesh
+
+		-- the wheels sit inside the body boxes, so they must not push against them
+		for _, other in boxes do
+			local skip = Instance.new("NoCollisionConstraint")
+			skip.Part0 = roller
+			skip.Part1 = other
+			skip.Parent = roller
+		end
 
 		local hub = Instance.new("Attachment")
 		hub.Name = "Hub"
