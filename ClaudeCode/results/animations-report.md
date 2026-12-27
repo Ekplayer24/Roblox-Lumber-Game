@@ -58,3 +58,7 @@ Every clip was also measured frame by frame, using simple block tools: hands rea
 - Two older prototype scripts were switched off, not deleted: `ServerScriptService.ToolFactory` and `StarterPlayerScripts.ProtoAnimations`.
 - Added: `ServerScriptService.ToolServer`, `StarterPlayerScripts.ToolAnimator`, `ServerStorage.AnimationSource`, and in `ReplicatedStorage`: `ToolConfig`, `ToolSequencer`, `ToolAnimIds`, `ToolModels`, `ToolAnimations`.
 - Copies of the scripts are in `Studio/ToolAnimations/`. To change a pose, edit `ToolClips`, then run `Bake`. `Verify` lists any hand, floor or snapping problems.
+
+## Push
+
+Committed locally only. `git push` failed on credentials (`could not read Username for 'https://github.com'`). No other account or the GitHub integration was tried. "Push origin" in GitHub Desktop will upload it.
