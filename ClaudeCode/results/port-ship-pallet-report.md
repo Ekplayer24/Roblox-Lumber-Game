@@ -45,7 +45,7 @@ All three use the same `palette.png` as the buildings. The FBX files were re-imp
 
 | Moving mesh | Pivot | Motion |
 |---|---|---|
-| `Port_RollerDoorFront`, `Port_RollerDoorQuay` | top centre | saved 6.6 up (half open): move down 6.6 to close, up 6 more to clear the doorway |
+| `Port_RollerDoorFront`, `Port_RollerDoorQuay` | top centre | saved 6.6 up (half open): move down 6.6 to close. Do not lift it further, it would go through the roof: shrink it upwards or hide it to open the full 12.6 |
 | `Port_OfficeDoor` | 54.45, -40.6, 0 | hinge, turns around Z |
 | `Port_CraneTurret` | -54, 13, 17.4 | turns around Z; jib, cables and hook go with it |
 | `Port_CraneJib` | -54, 15.2, 19.4 | tilts around X |
