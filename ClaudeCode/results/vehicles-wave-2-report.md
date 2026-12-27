@@ -10,6 +10,8 @@ In progress: rows are added as each vehicle passes its checks. Files are in `Ass
 | `OffRoadHauler` | Medium hauler, capacity, 6x6 | MidHitch | 5.4 x 11.1 | 27 logs | 36,007 | 9.06 / 26.52 / 10.35 |
 | `ShadowHauler` | Biggest hauler, speed | FifthWheel | 7.1 x 7.4 | 18 logs | 39,901 | 9.42 / 28.04 / 11.01 |
 | `YetiHauler` | Biggest hauler, capacity, arctic 8x8 | FifthWheel | 7.1 x 11.1 | 33 logs | 41,944 | 10.0 / 30.62 / 12.42 |
+| `DuneBuggy` | Scout, speed, 2 seats | none | front trunk 3.8 x 1.9 | fits 1 log | 29,510 | 8.86 / 14.94 / 7.14 |
+| `TrailRiderATV` | Scout, 1 rider plus passenger step | none | racks only | none | 23,890 | 5.44 / 9.57 / 4.92 |
 
 ## Moving parts
 
@@ -23,6 +25,8 @@ Blender degrees. Pivots sit on the hinge or axle. Wipers turn about the outward 
 | `OffRoadHauler` | 70 | 60 | 90 | 88 about (0, .965, .261) | `DropSide_L1-3` y -90, `DropSide_R1-3` y +90, toolbox doors 90 |
 | `ShadowHauler` | 65 | whole nose tilts forward, x -58 | none | 88 on the glass | air suspension on the rear axles |
 | `YetiHauler` | 65 | x +55 | none | 88 about (0, 1, .20) | `Plough` has its pivot at the push-arm pin (moving it was not tested) |
+| `DuneBuggy` | none | rear engine cover, x +95 | `Trunk` x +60 | none (no windscreen) | front wheels up to 28, `SteeringWheel` axis (0, -.883, .469) |
+| `TrailRiderATV` | none | none | none | none | handlebar = `SteeringWheel`, axis (0, -.342, .940), 30 each way, `Display` turns with it |
 
 ## Good to know
 
@@ -31,4 +35,5 @@ Blender degrees. Pivots sit on the hinge or axle. Wipers turn about the outward 
 - Every truck was joined to both trailers of its class: nothing collides in turns of 0 to 60 degrees.
 - At 25 degrees of steering the front tyres brush their own steering parts, as in wave 1.
 - Driver and passenger overlap by 0.5 to 0.75 studs in the middle in the Mule and Crew, and a little in the Desert and Off-Road.
+- ATV: a seated character's legs sink a little into the saddle in the standard sitting pose. A riding pose with the legs 20 degrees outward and 30 degrees down puts the feet in the footwells.
 - Not tested: import into Studio and suspension travel.
