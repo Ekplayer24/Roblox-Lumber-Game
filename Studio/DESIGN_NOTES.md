@@ -11,7 +11,7 @@ ekplayer: "all this code i want to be written by claude not you."
   gold accent #E8A33D, warm wood brown. Tagline: "Chop. Haul. Mill. Sell."
 - Loop: chop trees → haul straight logs → sawmill line (Debarker → Canter →
   Resaw → Sander → Palletizer) → logs become planks of that tree type →
-  planks loaded onto crates → forklifts move the crates to the cargo ship →
+  planks loaded onto pallets → forklifts move the pallets to the cargo ship →
   sell → unlock machines, workers, biomes, vehicles.
 - Chop flow: chop the standing tree with the AXE (health bar, e.g. "Oak 9/15") → tree falls →
   splits into straight uniform logs (flat cut ends, wood rings) + a few branch
@@ -25,9 +25,9 @@ ekplayer: "all this code i want to be written by claude not you."
   breakpoints REVEAL themselves at the split points when the player saws the
   log (cut markers showing where to cut).
 - **Cargo ship, NOT a train (ekplayer, Dec 22 ~2:23pm):** in the sawmill
-  task chain, crates go onto a CARGO SHIP, loaded with a FORKLIFT — not onto a
+  task chain, pallets go onto a CARGO SHIP, loaded with a FORKLIFT — not onto a
   train. The map gets a harbor/dock with a cargo ship instead of a train
-  station. Forklifts carry crates/packages (capacity 1–4 by model).
+  station. Forklifts carry pallets (capacity 1–4 by model).
 
 ## Scripts to write (all fresh, in the Studio place via MCP)
 
@@ -180,22 +180,17 @@ player leaves does not need to be handled specially.
 - Optimization rules apply: low tri count (a few hundred to ~2.5k), one
   material, shared palette.
 
-## Refiner → planks → crates → cargo ship (ekplayer, Dec 23 ~12:15pm — Studio phase)
+## Refiner → planks → pallets → cargo ship (ekplayer, Dec 23 ~12:15pm — Studio phase; crates scrapped Dec 27, 2026 — pallets are the shipping unit)
 
 - Logs put into the refiner/building (the sawmill) get turned into PLANKS
   OF THAT TYPE OF TREE — Pine logs become Pine planks, Oak logs become
   Oak planks, and so on. The plank colour/type follows the input tree.
-- The planks are then loaded onto CRATES.
-- FORKLIFTS move those crates over to the CARGO SHIP — you just move the
-  crate to the DROP ZONE on the cargo ship (ekplayer, Dec 23 ~12:15pm). No
-  complex loading step: drive the crate to the drop zone and it's delivered.
-- **Crate model (sheet Map row 234):** a wooden crate loaded with stacked
-  planks of the tree type — the shipping unit the forklift carries to the
-  ship. Same optimization rules as the pallet (low tris, one material,
-  shared palette).
-- The pallet (row 233) is the Palletizer's stacked-planks product; the crate
-  is the unit that goes on the ship. The Studio phase wires the exact
-  handoff between them.
+- The planks are then loaded onto PALLETS.
+- FORKLIFTS move those pallets over to the CARGO SHIP — you just move the
+  pallet to the DROP ZONE on the cargo ship (ekplayer, Dec 23 ~12:15pm). No
+  complex loading step: drive the pallet to the drop zone and it's delivered.
+- **Crates scrapped Dec 27, 2026:** the crate model (sheet Map row 234) is no longer used — the pallet is the shipping unit the forklift carries to the ship.
+- The pallet (row 233) is the Palletizer's stacked-planks product AND the unit that goes on the ship.
 
 ## Minimap — biome names + fog of war (ekplayer, Dec 23 ~12:32pm — Studio phase)
 
@@ -248,14 +243,14 @@ player leaves does not need to be handled specially.
   pool):**
   - Easy — "Morning Shift": chop down 5 trees — $400 + 100 XP
   - Easy pool: sell 10 logs; chop 3 Pine trees
-  - Medium — "Full Load": deliver 3 crates to the cargo ship — $1,200 +
+  - Medium — "Full Load": deliver 3 pallets to the cargo ship — $1,200 +
     250 XP
   - Medium pool: chop 2 Cedar trees; earn $2,000 from selling
   - Hard — "Big Timber": chop down 1 Redwood tree — $2,500 + 500 XP
-  - Hard pool: deliver 8 crates to the cargo ship; chop 1 Golden tree
+  - Hard pool: deliver 8 pallets to the cargo ship; chop 1 Golden tree
 - **WEEKLY contracts (3 per week, refresh weekly):**
   - "Lumber Baron": earn $25,000 from selling wood — $8,000 + 2,000 XP
-  - "Ship It": deliver 25 crates to the cargo ship — $6,000 + 1,500 XP
+  - "Ship It": deliver 25 pallets to the cargo ship — $6,000 + 1,500 XP
   - "Master Logger": chop down 100 trees — $5,000 + 1,500 XP
 - **Rare bonus contract (very hard, proposed):** "Rainbow Hunter": chop
   the Rainbow Tree — $10,000 + 3,000 XP.
@@ -398,14 +393,14 @@ player leaves does not need to be handled specially.
 - Sheet Studio rows 267–269.
 
 ## Animation verdicts + log drag mechanic (Dec 23, 2026 ~2:33pm, ekplayer)
-- APPROVED animations: axe swing; sawing a felled log on the ground; pick up/lift a log; drag/carry a log; push/roll a log; driving (hands on wheel); exiting a vehicle; forklift loading a crate onto the ship; feeding a log into the sawmill; swimming; sitting/resting at a campfire; sprint + jump; celebration (Rainbow Tree chop / contract complete). Sheet Studio rows 270–282.
+- APPROVED animations: axe swing; sawing a felled log on the ground; pick up/lift a log; drag/carry a log; push/roll a log; driving (hands on wheel); exiting a vehicle; forklift loading a pallet onto the ship; feeding a log into the sawmill; swimming; sitting/resting at a campfire; sprint + jump; celebration (Rainbow Tree chop / contract complete). Sheet Studio rows 270–282.
 - REJECTED: emotes; dynamite run-away animation; loading-logs-into-truck animation (no load animation — see drag mechanic).
 - LOG DRAG MECHANIC (ekplayer): very simple — click on the log and HOLD, drag it around by moving the mouse, drop it in the truck. Logs ROLL AROUND in the truck bed. Upgraded trucks have HARNESSES that automatically apply once you start driving (logs stop moving) and release once you stop driving (logs roll again). Sheet Studio row 283.
 
-## Crate drop zone + ship cycle (Dec 23, 2026 ~2:34–2:35pm, ekplayer)
-- NO forklift loading animation: you just drop the crate next to the ship in a DROP AREA, and it AUTOMATICALLY places itself onto the best spot on the ship. (Row 277 repurposed from the forklift animation to the drop-zone system.)
-- You get PAID every time a crate is loaded.
-- Ship payouts are SHARED EQUALLY: the whole server makes the same amount of money — same per-crate payment and same departure bonus for every player.
+## Pallet drop zone + ship cycle (Dec 23, 2026 ~2:34–2:35pm, ekplayer; crates scrapped Dec 27, 2026 — pallets are the shipping unit)
+- NO forklift loading animation: you just drop the pallet next to the ship in a DROP AREA, and it AUTOMATICALLY places itself onto the best spot on the ship. (Row 277 repurposed from the forklift animation to the drop-zone system.)
+- You get PAID every time a pallet is loaded.
+- Ship payouts are SHARED EQUALLY: the whole server makes the same amount of money — same per-pallet payment and same departure bonus for every player.
 - BUT only players who actually CONTRIBUTED get paid: you must have broken down logs or transported logs to the sawmill. Idle players get nothing.
 - Once the ship is FULL it leaves AUTOMATICALLY and EVERYONE in the server gets a bonus (paycheck). A NEW one arrives shortly.
 - The new ship arrives EMPTY.
