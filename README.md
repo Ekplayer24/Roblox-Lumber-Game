@@ -36,8 +36,8 @@ Lumber INC. **Chop. Haul. Mill. Sell.**
    and drive them to the sawmill.
 3. **Process (sawmill line):** Debarker → Canter → Resaw → Sander →
    Palletizer. Logs become planks *of that tree type*.
-4. **Ship:** planks load onto crates; forklifts carry crates to the
-   **cargo ship** at the harbor/dock. **Crates go on a cargo ship, NOT a
+4. **Ship:** planks load onto pallets; forklifts carry pallets to the
+   **cargo ship** at the harbor/dock. **Pallets go on a cargo ship, NOT a
    train** — there is no train station in this game.
 5. **Sell & expand:** earn cash, unlock faster machines, hired workers,
    new biomes, bigger vehicles.
@@ -271,18 +271,16 @@ Map scale is the same size as the Lumber INC game map.
 
 - **Sawmill line:** Debarker → Canter / Headrig → Resaw → Sander /
   Planer → Sorting & Palletizer. Each machine has tiers 1–3.
-- **Pallet:** the sawmill's finished product — a low-poly wooden pallet
+- **Pallet:** the sawmill's finished product AND the shipping unit — a low-poly wooden pallet
   (slatted base) with a neat stack of sawn planks on top, warm wood
-  tones, optionally strapped. Model is done (2,214 tris).
-- **Crate:** the shipping unit — a wooden crate loaded with stacked
-  planks of the tree type. Model is done (3,170 tris).
-- **Refiner → planks → crates → cargo ship:** logs put into the refiner
-  become planks OF THAT TREE TYPE; planks load onto crates; forklifts
-  (capacity 1–4 by model) move crates to the **drop zone on the cargo
-  ship** — just drive the crate to the drop zone, no complex loading
+  tones, optionally strapped. Model is done (2,214 tris). (Crates were scrapped Dec 27, 2026 — pallets replaced them as the shipping unit.)
+- **Refiner → planks → pallets → cargo ship:** logs put into the refiner
+  become planks OF THAT TREE TYPE; planks load onto pallets; forklifts
+  (capacity 1–4 by model) move pallets to the **drop zone on the cargo
+  ship** — just drive the pallet to the drop zone, no complex loading
   step, and it auto-places onto the best spot. No forklift loading
   animation.
-- **Ship cycle:** you get paid every time a crate is loaded. Once the
+- **Ship cycle:** you get paid every time a pallet is loaded. Once the
   ship is FULL it leaves AUTOMATICALLY and everyone in the server gets a
   bonus (paycheck); a new empty one arrives shortly. A progress bar at
   the top of the screen shows how full the ship is. Payouts are shared
@@ -319,10 +317,10 @@ done model. Full specs in `Studio/DESIGN_NOTES.md`.
   spawn system + colour-cycle animation + achievement are Studio-phase.
 - **Contracts — daily + weekly, MONEY + XP (not coins):** daily 3 per
   day (Easy/Medium/Hard, tasks rotate — e.g. Easy "Morning Shift" chop 5
-  trees, $400 + 100 XP; Medium "Full Load" deliver 3 crates, $1,200 +
+  trees, $400 + 100 XP; Medium "Full Load" deliver 3 pallets, $1,200 +
   250 XP; Hard "Big Timber" chop 1 Redwood, $2,500 + 500 XP); weekly 3
   per week ("Lumber Baron" earn $25,000 from selling, $8,000 + 2,000 XP;
-  "Ship It" deliver 25 crates, $6,000 + 1,500 XP; "Master Logger" chop
+  "Ship It" deliver 25 pallets, $6,000 + 1,500 XP; "Master Logger" chop
   100 trees, $5,000 + 1,500 XP); rare bonus "Rainbow Hunter" chop the
   Rainbow Tree, $10,000 + 3,000 XP. All values proposed/tunable.
 - **Storms:** sky turns dark, a hurricane/tornado sweeps through a random
@@ -366,10 +364,10 @@ done model. Full specs in `Studio/DESIGN_NOTES.md`.
 **Rejected — do not build:** furniture crafting, player trading + auction
 house, fishing, truck races, weekly photo contest, pet dog, emotes,
 dynamite run-away animation, loading-logs-into-truck animation, forklift
-crate-loading animation. (Not picked yet, may come later: server-wide
+pallet-loading animation. (Not picked yet, may come later: server-wide
 Rainbow Tree alert + light beacon, hire workers/NPC lumberjacks, build
 your own lumberyard HQ, weekend chop-a-thon, tree planting, mystery
-crate from the ship.)
+pallet from the ship.)
 
 ## 8. Tools & vehicles
 
@@ -481,7 +479,7 @@ published. Play-tested Dec 23, 2026 — the Home Page UI showed up in-game.
 **Scripts to write (all fresh, from `Studio/DESIGN_NOTES.md`):** Config
 (GameName "TimberWorks", palette, text sizes — one source of truth),
 LoadingScreen, HUD, leaderboard server + client, chop system, saw
-system, tree respawn, sawmill machines, selling/pallets, crate + ship
+system, tree respawn, sawmill machines, selling/pallets, pallet + ship
 cycle, price board, contracts, market events, storms, seasons, day/night,
 login streak, customization, photo/drone camera, minimap, log drag +
 harness, truck weight limits, player animations, cross-platform support
