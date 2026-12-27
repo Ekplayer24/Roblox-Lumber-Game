@@ -523,8 +523,9 @@ instead.
 - **Cross-platform:** VR, PC, Mobile, PlayStation/Xbox, with the right
   controls on each.
 - **Player animations (Studio phase):** walking, entering a car,
-  pulling out the axe/saw, putting the axe/saw back ONTO THE PLAYER'S
-  BELT when put away, axe swing, sawing a felled log, pick up/lift,
+  pulling out the axe/saw, putting the axe back ON THE BACK and the saw
+  back ON THE WAIST when put away (a player carries both tools at once),
+  axe swing, sawing a felled log, pick up/lift,
   drag/carry, push/roll, driving (hands on wheel), exit vehicle, sawmill
   feed, swimming, sitting/resting, sprint + jump, celebration.
 
