@@ -33,10 +33,10 @@ Each tone needs one start and one seamless loop.
 |---|---|---|---|
 | E1 | Light petrol (pickups) | 9125349929 (verified) | 9125349929 (verified) |
 | E2 | Heavy diesel (haulers, trucks) | 9112971190 (verified) | 9112971190 (verified) |
-| E3 | Forklift | 135684850643811 (verified) | 135684850643811 (verified) |
+| E3 | Forklift (E2 heavy diesel, pitched up) | 9112971190 (verified) | 9112971190 (verified) |
 | E4 | Small high-rev (ATV, buggy) | 9125609442 (verified) | 9125609442 (verified) |
 | E5 | Helicopter rotor | 9125390124 (verified) | 9125390124 (verified) |
-| E6 | Heavy machinery (forestry plant) | 5306143177 (verified) | 5306143177 (verified) |
+| E6 | Heavy machinery (E2 heavy diesel, pitched down) | 9112971190 (verified) | 9112971190 (verified) |
 
 ### Per-vehicle engine table
 
@@ -59,21 +59,21 @@ Every row has its own base tone and pitch pairing. Slots take a vehicle name as 
 | 13 | Truck slot B (crane truck) | E2 | 0.90 | 0.57 |
 | 14 | Truck slot C | E2 | 1.06 | 0.50 |
 | 15 | Truck slot D | E2 | 1.18 | 0.46 |
-| 16 | Forklift slot A | E3 | 1.12 | 0.34 |
-| 17 | Forklift slot B | E3 | 1.04 | 0.37 |
-| 18 | Forklift slot C | E3 | 0.96 | 0.40 |
-| 19 | Forklift slot D | E3 | 0.88 | 0.43 |
+| 16 | Forklift slot A | E3 | 1.28 | 0.34 |
+| 17 | Forklift slot B | E3 | 1.36 | 0.37 |
+| 18 | Forklift slot C | E3 | 1.20 | 0.40 |
+| 19 | Forklift slot D | E3 | 1.44 | 0.43 |
 | 20 | ATV slot A | E4 | 1.10 | 0.38 |
 | 21 | ATV slot B (buggy) | E4 | 0.96 | 0.42 |
 | 22 | ATV slot C | E4 | 1.22 | 0.36 |
 | 23 | Helicopter slot A | E5 | 1.08 | 0.55 |
 | 24 | Helicopter slot B | E5 | 0.96 | 0.60 |
 | 25 | Helicopter slot C | E5 | 0.88 | 0.62 |
-| 26 | Timber Dozer | E6 | 0.84 | 0.58 |
-| 27 | Skidder Loader | E6 | 0.96 | 0.54 |
-| 28 | Machine slot A (tree harvester) | E6 | 1.08 | 0.52 |
-| 29 | Machine slot B (mobile log crane) | E6 | 0.90 | 0.56 |
-| 30 | Machine slot C | E6 | 1.16 | 0.48 |
+| 26 | Timber Dozer | E6 | 0.70 | 0.58 |
+| 27 | Skidder Loader | E6 | 0.76 | 0.54 |
+| 28 | Machine slot A (tree harvester) | E6 | 0.66 | 0.52 |
+| 29 | Machine slot B (mobile log crane) | E6 | 0.74 | 0.56 |
+| 30 | Machine slot C | E6 | 0.78 | 0.48 |
 
 ### Engine recordings
 
@@ -82,11 +82,11 @@ Every row has its own base tone and pitch pairing. Slots take a vehicle name as 
 | E1 | 2003 Dodge Ram truck start and long idle (73 s) | 9125349929 (verified) | https://create.roblox.com/store/asset/9125349929 | Start section once, then loop a steady idle section |
 | E1 alternate | 2003 Dodge Ram truck start and idle, short take (25 s) | 9125350177 (verified) | https://create.roblox.com/store/asset/9125350177 | Shorter option for E1 |
 | E2 | 1979 Mack semi truck (131 s) | 9112971190 (verified) | https://create.roblox.com/store/asset/9112971190 | Opens with a failed jump start; pick a clean start and idle section |
-| E3 | Forklift engine (5 s) | 135684850643811 (verified) | https://create.roblox.com/store/asset/135684850643811 | Community upload, source unconfirmed; fades in, so loop from about 1.5 s; no separate ignition start |
+| E3 | Forklift — uses E2 (1979 Mack semi truck, 9112971190), pitched up per the per-vehicle table (1.20–1.44) | 9112971190 (verified) | https://create.roblox.com/store/asset/9112971190 | No separate recording — the community-upload forklift sound was removed (takedown risk) |
 | Alternate | 1978 Chevy Impala start, rev, idle, off (26 s) | 9112969258 (verified) | https://create.roblox.com/store/asset/9112969258 | Not assigned to a tone |
 | E4 | Honda Elite scooter (11 s) | 9125609442 (verified) | https://create.roblox.com/store/asset/9125609442 | Includes failed starts; pick the restart and idle section |
 | E5 | Bell Huey helicopter overhead pass (26 s) | 9125390124 (verified) | https://create.roblox.com/store/asset/9125390124 | A fly-by with Doppler shift; check that a steady section loops cleanly |
-| E6 | Tractor engine idle loop (5 s) | 5306143177 (verified) | https://create.roblox.com/store/asset/5306143177 | Community upload, source unconfirmed; steady level across the loop; no separate ignition start |
+| E6 | Heavy machinery — uses E2 (1979 Mack semi truck, 9112971190), pitched down per the per-vehicle table (0.66–0.78) | 9112971190 (verified) | https://create.roblox.com/store/asset/9112971190 | No separate recording — the community-upload tractor sound was removed (takedown risk) |
 
 
 ## Chopping
