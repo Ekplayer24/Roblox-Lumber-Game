@@ -16,8 +16,9 @@ type Truck = {
 	model: Model,
 	seat: VehicleSeat,
 	chassis: BasePart,
-	axles: { CylindricalConstraint },
-	steer: { [Attachment]: CFrame },
+	axles: { CylindricalConstraint }, -- the ones that drive and brake
+	wheelCount: number,
+	steer: { [Attachment]: { rest: CFrame, ahead: number, side: number } },
 	angle: number,
 }
 local truck: Truck? = nil
@@ -35,10 +36,14 @@ local function setWheels(t: Truck, speed: number, force: number)
 	end
 end
 
+-- `degrees` is the angle of the inner front wheel. The others get the angle that rolls around
+-- the same centre, otherwise the tyres fight each other and eat the engine power.
 local function setSteering(t: Truck, degrees: number)
 	t.angle = degrees
-	for attachment, rest in t.steer do
-		attachment.CFrame = rest * CFrame.Angles(math.rad(-degrees), 0, 0) -- X points up
+	local turn = math.tan(math.rad(degrees))
+	local curve = turn / (number(t.model, "WheelBase", 10) + math.abs(turn) * number(t.model, "HalfTrack", 3))
+	for attachment, wheel in t.steer do
+		attachment.CFrame = wheel.rest * CFrame.Angles(-math.atan(curve * wheel.ahead / (1 - curve * wheel.side)), 0, 0) -- X points up
 	end
 	t.model:SetAttribute("SteerAngle", degrees)
 end
@@ -48,7 +53,10 @@ local function leave()
 	truck = nil
 	if t and t.model.Parent then
 		setSteering(t, 0)
-		setWheels(t, 0, driving.ChassisMass * driving.BrakePower)
+		for _, axle in t.axles do
+			axle.AngularVelocity = 0
+			axle.MotorMaxTorque = driving.ParkTorque
+		end
 	end
 end
 
@@ -58,15 +66,22 @@ local function enter(seat: VehicleSeat)
 	if not model or not chassis or not chassis:IsA("BasePart") then
 		return
 	end
-	local axles, steer = {}, {}
+	local axles, steer, wheelCount = {}, {}, 0
 	for _, d in chassis:GetChildren() do
 		if d:IsA("CylindricalConstraint") then
-			table.insert(axles, d)
-		elseif d:IsA("Attachment") and d.Name:match("^Steer_F") then
-			steer[d] = d:GetAttribute("Rest") :: CFrame
+			wheelCount += 1
+			if not d:GetAttribute("RollsFree") then
+				table.insert(axles, d)
+			end
+		elseif d:IsA("Attachment") and d:GetAttribute("SteerAhead") then
+			steer[d] = {
+				rest = d:GetAttribute("Rest") :: CFrame,
+				ahead = d:GetAttribute("SteerAhead") :: number,
+				side = d:GetAttribute("SteerSide") :: number,
+			}
 		end
 	end
-	truck = { model = model, seat = seat, chassis = chassis, axles = axles, steer = steer, angle = 0 }
+	truck = { model = model, seat = seat, chassis = chassis, axles = axles, wheelCount = wheelCount, steer = steer, angle = 0 }
 end
 
 RunService.PreSimulation:Connect(function(dt)
@@ -93,9 +108,16 @@ RunService.PreSimulation:Connect(function(dt)
 	local look = chassis.CFrame.LookVector
 	local speed = chassis.AssemblyLinearVelocity:Dot(look)
 	local throttle, steer = t.seat.ThrottleFloat, t.seat.SteerFloat
+	-- Roblox gives 0.71 of each when both are held; undo that so turning costs no speed.
+	local largest = math.max(math.abs(throttle), math.abs(steer))
+	if largest > 0 then
+		local scale = math.sqrt(throttle * throttle + steer * steer) / largest
+		throttle = math.clamp(throttle * scale, -1, 1)
+		steer = math.clamp(steer * scale, -1, 1)
+	end
 	local topSpeed = number(model, "CurrentTopSpeed", 0)
 	local acceleration = number(model, "CurrentAcceleration", 0)
-	local mass = chassis.AssemblyMass + number(model, "CargoMass", 0) + #t.axles * driving.WheelMass * 1.5
+	local mass = chassis.AssemblyMass + number(model, "CargoMass", 0) + t.wheelCount * driving.WheelMass * 1.5
 
 	-- Engine and brakes
 	if math.abs(throttle) < 0.05 then

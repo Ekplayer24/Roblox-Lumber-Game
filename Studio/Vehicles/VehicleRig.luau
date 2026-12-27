@@ -53,12 +53,22 @@ local function weld(chassis: BasePart, part: BasePart)
 	w.Parent = part
 end
 
+local function steers(code: string): boolean
+	return code:match("^F") ~= nil or code:match("^M2") ~= nil
+end
+
+-- A fixed axle in the middle only carries weight, it does not drive or brake.
+local function rollsFree(code: string): boolean
+	return code:match("^M") ~= nil and not steers(code)
+end
+
 function VehicleRig.build(model: Model, vehicleId: string): Rig
 	local driving = VehicleConfig.Driving
 
 	-- 1. Sort the meshes by the part of the name after "<Model>_".
 	local byName: { [string]: BasePart } = {}
 	local wheelMeshes: { [string]: BasePart } = {}
+	local wheelExtras: { [string]: { BasePart } } = {} -- snow chains, turn with their wheel
 	local bodyParts: { BasePart } = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -67,9 +77,15 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 				short = short:sub(#vehicleId + 2)
 			end
 			byName[short] = d
-			local code = short:match("^Wheel_(%u%u)$")
+			-- FL, MR, ... and M2L/M2R for a second front axle
+			local code = short:match("^Wheel_(%u%d?%u)$")
+			local extra = short:match("^SnowChain_(%u%d?%u)$")
 			if code then
 				wheelMeshes[code] = d
+			elseif extra then
+				local list = wheelExtras[extra] or {}
+				table.insert(list, d)
+				wheelExtras[extra] = list
 			else
 				table.insert(bodyParts, d)
 			end
@@ -80,6 +96,9 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 	local bed, steeringWheel = byName.Bed, byName.SteeringWheel
 	assert(fl and fr and rl and rr, `{vehicleId}: missing Wheel_FL, FR, RL or RR`)
 	assert(bed and steeringWheel, `{vehicleId}: missing Bed or SteeringWheel`)
+	for code in wheelExtras do
+		assert(wheelMeshes[code], `{vehicleId}: SnowChain_{code} has no Wheel_{code}`)
+	end
 
 	-- 2. The truck's own frame, taken from the wheels, so the import rotation does not matter.
 	local front = (fl.Position + fr.Position) / 2
@@ -90,6 +109,19 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 	local wheelBase = (front - rear).Magnitude
 	local radius = math.max(fl.Size.X, fl.Size.Y, fl.Size.Z) / 2
 	local ground = -radius
+
+	-- The truck turns around its fixed axles, mostly the one with the most grip. The driver
+	-- script points every steering wheel at the same turning circle, using its place from here.
+	local fixedZ, fixedGrip = 0, 0
+	for code, mesh in wheelMeshes do
+		if not steers(code) then
+			local grip = if rollsFree(code) then driving.MiddleWheelFriction else driving.WheelFriction
+			fixedZ += frame:PointToObjectSpace(mesh.Position).Z * grip
+			fixedGrip += grip
+		end
+	end
+	local pivotZ = fixedZ / fixedGrip
+	local steerBase = pivotZ - frame:PointToObjectSpace(front).Z
 
 	-- 3. Chassis: carries all the weight, low down so trucks do not tip.
 	local chassis = Instance.new("Part")
@@ -178,19 +210,26 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 		roller.Transparency = 1
 		roller.CanTouch = false
 		local rollerVolume = math.pi * wheelRadius ^ 2 * width
+		local grip = if rollsFree(code) then driving.MiddleWheelFriction else driving.WheelFriction
 		roller.CustomPhysicalProperties =
-			PhysicalProperties.new(math.clamp(driving.WheelMass / rollerVolume, 0.01, 100), driving.WheelFriction, 0, 100, 1)
+			PhysicalProperties.new(math.clamp(driving.WheelMass / rollerVolume, 0.01, 100), grip, 0, 100, 1)
 		roller.Parent = model
 
-		mesh.Anchored = false
-		mesh.CanCollide = false
-		mesh.CanTouch = false
-		mesh.Massless = true
-		local w = Instance.new("WeldConstraint")
-		w.Name = "WheelWeld"
-		w.Part0 = roller
-		w.Part1 = mesh
-		w.Parent = mesh
+		local rolling = { mesh }
+		for _, extra in wheelExtras[code] or {} do
+			table.insert(rolling, extra)
+		end
+		for _, part in rolling do
+			part.Anchored = false
+			part.CanCollide = false
+			part.CanTouch = false
+			part.Massless = true
+			local w = Instance.new("WeldConstraint")
+			w.Name = "WheelWeld"
+			w.Part0 = roller
+			w.Part1 = part
+			w.Parent = part
+		end
 
 		-- the wheels sit inside the body boxes, so they must not push against them
 		for _, other in boxes do
@@ -211,6 +250,10 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 			CFrame.fromMatrix((frame * CFrame.new(centre)).Position, frame.UpVector, frame.RightVector)
 		)
 		mount:SetAttribute("Rest", mount.CFrame)
+		if steers(code) then
+			mount:SetAttribute("SteerAhead", pivotZ - centre.Z)
+			mount:SetAttribute("SteerSide", centre.X)
+		end
 		mount.Parent = chassis
 
 		local axle = Instance.new("CylindricalConstraint")
@@ -224,6 +267,10 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 		axle.AngularActuatorType = Enum.ActuatorType.Motor
 		axle.AngularVelocity = 0
 		axle.MotorMaxAngularAcceleration = math.huge
+		if rollsFree(code) then
+			axle.MotorMaxTorque = 0
+			axle:SetAttribute("RollsFree", true)
+		end
 		axle.Parent = chassis
 
 		local springMount = Instance.new("Attachment")
@@ -276,7 +323,8 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 	end
 
 	model:SetAttribute("WheelRadius", radius)
-	model:SetAttribute("WheelBase", wheelBase)
+	model:SetAttribute("WheelBase", steerBase)
+	model:SetAttribute("HalfTrack", track / 2)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	CollectionService:AddTag(model, "Truck")
 	CollectionService:AddTag(model, "TimberVehicle")
@@ -309,11 +357,11 @@ end
 
 -- Parked: wheels held still. The driver's client takes over while someone drives.
 function VehicleRig.park(rig: Rig)
-	local driving = VehicleConfig.Driving
-	local radius = rig.model:GetAttribute("WheelRadius") :: number
 	for _, wheel in rig.wheels do
-		wheel.axle.AngularVelocity = 0
-		wheel.axle.MotorMaxTorque = driving.ChassisMass * driving.BrakePower * radius / #rig.wheels
+		if not rollsFree(wheel.code) then
+			wheel.axle.AngularVelocity = 0
+			wheel.axle.MotorMaxTorque = VehicleConfig.Driving.ParkTorque
+		end
 	end
 end
 

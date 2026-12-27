@@ -45,16 +45,43 @@ VehicleConfig.Vehicles = {
 		DisplayName = "Flatbed Runner", Category = "MediumHauler", Role = "Capacity",
 		TopSpeed = 60, Acceleration = 14, MaxLoad = 900, PriceScale = 2.5,
 	},
+	MuleTruck = {
+		DisplayName = "Mule Truck", Category = "MediumHauler", Role = "Capacity",
+		TopSpeed = 62, Acceleration = 15, MaxLoad = 860, PriceScale = 2.5,
+	},
+	CrewHauler = {
+		DisplayName = "Crew Hauler", Category = "MediumHauler", Role = "Speed",
+		TopSpeed = 82, Acceleration = 22, MaxLoad = 520, PriceScale = 2.5,
+	},
+	DesertHauler = {
+		DisplayName = "Desert Hauler", Category = "MediumHauler", Role = "Speed",
+		TopSpeed = 88, Acceleration = 24, MaxLoad = 480, PriceScale = 3,
+	},
+	OffRoadHauler = {
+		DisplayName = "Off-Road Hauler", Category = "MediumHauler", Role = "Capacity",
+		TopSpeed = 56, Acceleration = 13, MaxLoad = 1050, PriceScale = 3,
+	},
 	MammothHauler = {
 		DisplayName = "Mammoth Hauler", Category = "BigHauler", Role = "Capacity",
 		TopSpeed = 55, Acceleration = 12, MaxLoad = 1200, PriceScale = 4,
+	},
+	ShadowHauler = {
+		DisplayName = "Shadow Hauler", Category = "BigHauler", Role = "Speed",
+		TopSpeed = 70, Acceleration = 17, MaxLoad = 850, PriceScale = 4,
+	},
+	YetiHauler = {
+		DisplayName = "Yeti Hauler", Category = "BigHauler", Role = "Capacity",
+		TopSpeed = 50, Acceleration = 11, MaxLoad = 1500, PriceScale = 5,
 	},
 } :: { [string]: VehicleInfo }
 
 -- Height of the load bed floor above the ground, in studs, measured on the model.
 -- Vehicles not listed use the bottom of their Bed mesh plus 0.55.
 VehicleConfig.BedFloors = {
-	PupPickup = 3.18,
+	PupPickup = 3.17, RanchPickup = 3.53,
+	BigHauler = 4.7, FlatbedRunner = 4.25, MuleTruck = 4.27, CrewHauler = 3.97,
+	DesertHauler = 4.42, OffRoadHauler = 4.57,
+	MammothHauler = 4.74, ShadowHauler = 4.1, YetiHauler = 4.99,
 } :: { [string]: number }
 
 -- Studio only: gives each player this vehicle and drops it next to them, for testing.
@@ -134,6 +161,8 @@ VehicleConfig.Paints = {
 VehicleConfig.PaintParts = {
 	Body_Paint = true, Hood = true, Tailgate = true,
 	Door_L = true, Door_R = true, Door_RL = true, Door_RR = true,
+	DropSide_L1 = true, DropSide_L2 = true, DropSide_L3 = true,
+	DropSide_R1 = true, DropSide_R2 = true, DropSide_R3 = true,
 } :: { [string]: boolean }
 
 -- DRIVING FEEL ------------------------------------------------------------
@@ -151,6 +180,10 @@ VehicleConfig.Driving = {
 	ChassisMass = 400,
 	WheelMass = 20,
 	WheelFriction = 1.8,
+	-- Middle axles roll freely with little grip. With full grip a truck with two rear axles
+	-- cannot pull away while its steering is turned.
+	MiddleWheelFriction = 0.05,
+	ParkTorque = 1e6, -- locks the wheels of an empty seat, so loaded trucks stay put on hills
 }
 
 return VehicleConfig
