@@ -25,20 +25,32 @@ Lumber INC. **Chop. Haul. Mill. Sell.**
 > Studio-phase system specs live in `Studio/DESIGN_NOTES.md` and
 > `Studio/LeaderboardBoard_SPEC.md`.
 
-## Current status — Dec 25, 2026
+## Current status — Dec 26, 2026
 
-- **Sheet: 285 total / 166 Done / 58.2%.** Repo HEAD `bc88031` ("Rebuild Donation board to exact reference; rebuild Billboard industrial").
+- **Sheet: 299 total / 198 Done / 66.2%.** Repo HEAD `510d459`.
+  Laptop and origin are in sync (pulled + pushed in GitHub Desktop Dec 26).
 - **Trees are fully done — 157/157.** All 17 tree types, each with base +
   6 shape variants + snowy Winter version + Felled version, plus all 17
   felled-leaves ground batches. No tree work remains except Studio-phase
   wiring (chop system, respawn, seasons).
 - **Also done:** map props batch 1 (Pallet, Crate, Biome Signpost, Billboard, Tree Price Board, Rainbow Tree), both lamps (Street Lamp, Placeable Lamp). **Leaderboard board rebuilt Dec 24 ~9:47pm** to ekplayer's new exact reference (see §10) — 8.26 × 6.36 × 1.15 studs, 14,545 tris; the X-brace design is dead. Donation board rebuilt to the same reference (14,494 tris) and Billboard rebuilt industrial (42 × 43 × 7.39 studs, 4,820 tris).
-- **Next up:** the buildings — Dealership, Timberline Tools, Refinery.
-- **Next:** islands/terrain (rows 125–134, 207–209 — may need ekplayer's
-  scale direction; if blocked on scale, ask rather than guess), then
-  tools/vehicles, then the Studio phase.
+- **Done Dec 26 (Pro, overnight):** all 15 tools — 9 from the prompt plus
+  6 extra wave-3 saws Pro added on its own (Emberjaw, Grovekeeper,
+  Stormtooth, Kerf Runner, Limb Shuttle, High Reach); vehicles wave 1
+  (Pup, Ranch, Flatbed Runner, Big Hauler, Mammoth Hauler + 6 trailer
+  variants); buildings (Dealership, TimberlineTools, Refinery +
+  Drawbar Trailers + Whetstone shack); Lamp v3/v4; Tree Price Board refresh.
+- **Done Dec 26 (laptop, free plan):** Biome Signpost rework, Street Lamp
+  modern-LED rework + tripod variant, full 17-type tree audit (0 loose
+  pieces), RainbowTree loose pieces fixed (30 → 0).
+- **Open gap:** tri counts were not stated in Pro's vehicle/building
+  commits — check in Blender before import.
+- **Next up:** islands/terrain — the map prompt is written, Pro builds
+  the map (both islands, bridge, harbor + cargo ship). Then vehicles
+  waves 2–4, then the Studio phase.
 - **Studio starts only once every model ekplayer wants right now is done.**
-  No scripts, wiring, or placement until then.
+  No scripts, wiring, or placement until then. Sound design is the free
+  accounts' job (laptop), not Pro's.
 
 ## 1. Core game loop
 
@@ -638,11 +650,13 @@ TimberWorks/
   switches use the Chrome Google chooser, which is observable and
   clickable — try the click first, never declare it impossible.
 - The six free Claude accounts are used to split tasks or dodge limits;
-  keep working across accounts as each hits its free limit. A Pro
-  account on ekplayer's personal account / main PC is coming soon (Dec
-  24, 2026) — for that one he pastes the prompts himself and sends back
-  everything Claude gives him. Until then, keep it free — no Claude Pro
-  on the free accounts.
+  keep working across accounts as each hits its free limit. **Claude Pro
+  is LIVE on ekplayer's personal account / main PC (since Dec 25, 2026)** —
+  Baxter writes the prompts, he pastes them in himself and sends back
+  everything Claude gives him. Baxter does NOT drive the Pro account
+  directly. Pro does the map, buildings, tools/vehicles and code; the
+  free accounts do the rest of the models (and sound design). Keep it
+  free — no Claude Pro on the free accounts.
 - No other software installs without asking — except Claude, Blender, or
   Spline connectors, which are fine without asking. If ekplayer doesn't
   respond within 2 hours, stop work.
@@ -655,23 +669,22 @@ TimberWorks/
 
 - [x] **Trees (done Dec 24, 2026):** all 17 types — base + 6 variants +
   Winter + Felled + felled-leaves batches (157/157).
-- [ ] **Leaderboards/boards:** leaderboard board done Dec 24, 2026 (new exact-reference design — wooden sign board, log posts + rope coils, trophy header plaque, cream top-10 panel; X-brace design dead; podium approved); donation board done too.
+- [x] **Leaderboards/boards (done Dec 24, 2026):** leaderboard board rebuilt to the new exact-reference design — wooden sign board, log posts + rope coils, trophy header plaque, cream top-10 panel; X-brace design dead; podium approved. Donation board done too.
 - [x] **Map props batch 1 (done Dec 24, 2026):** Pallet, Crate, Biome
   Signpost, Billboard, Tree Price Board, Rainbow Tree; both lamps.
-- [ ] **Buildings (in progress):** Dealership, Timberline Tools, Refinery.
+- [x] **Buildings (done Dec 26, 2026):** Dealership, Timberline Tools, Refinery + Drawbar Trailers + Whetstone shack.
+- [x] **Tools (done Dec 26, 2026):** all 15 — Twig/Ironwood/Heavy/Frostbite/Arctic axes, Scrap Saw, Ripsaw, Timber Chainsaw, Dynamite + 6 wave-3 saws Pro added (Emberjaw, Grovekeeper, Stormtooth, Kerf Runner, Limb Shuttle, High Reach).
+- [ ] **Vehicles:** wave 1 done Dec 26, 2026 (Pup, Ranch, Flatbed Runner, Big Hauler, Mammoth Hauler + 6 trailer variants); waves 2–4 remain — pickups, flatbed + crane, forklift, skidder, crane truck, tree harvester, ATV, trailers, gamepass items, detailed interiors.
 - [ ] **Islands/terrain:** spawn island, tree island, long bridge, terrain,
-  roads, tunnels, waterfalls/rivers, spawn area, vehicle area.
-- [ ] **Tools/vehicles:** axe/saw tiers, pickups, flatbed + crane,
-  forklift, skidder, crane truck, tree harvester, ATV, trailers,
-  gamepass items, detailed interiors.
+  roads, tunnels, waterfalls/rivers, spawn area, vehicle area. Prompt written — Pro builds the map next.
 - [ ] **Studio phase (Claude only):** Config, chop/saw systems, sawmill,
   selling, ship cycle, price board, leaderboards, Home Page UI, respawn,
-  seasons, contracts, and every system in §7 and §11.
+  seasons, contracts, and every system in §7 and §11. Sound design is the free accounts' job, not Pro's.
 - [ ] **Launch:** game icon + thumbnails (Blender renders), play-testing,
   tuning, publish.
 
 ---
 
-*Last updated Dec 25, 2026. Status numbers are a snapshot — the
+*Last updated Dec 26, 2026. Status numbers are a snapshot — the
 [progress sheet](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
 is the live source.*
