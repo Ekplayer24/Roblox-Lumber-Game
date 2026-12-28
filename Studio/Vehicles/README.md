@@ -28,7 +28,7 @@ All stats, prices, paint colours and the gamepass ID are in `VehicleConfig.luau`
 
 ## Model names the scripts need
 
-`<Id>_Wheel_FL/FR/RL/RR` (and `ML/MR`), `<Id>_Bed` and `<Id>_SteeringWheel`. `Wheel_M2L/M2R` is a second front axle and steers too, less than the first. `SnowChain_<wheel>` turns with its wheel. Paint goes on `<Id>_Body_Paint`, `_Hood`, `_Tailgate`, `_Door_*` and `_DropSide_*`, so those meshes should hold body paint only.
+`<Id>_Wheel_FL/FR/RL/RR` (and `ML/MR`), `<Id>_Bed` and `<Id>_SteeringWheel`. `Wheel_M2L/M2R` is a second front axle and steers too, less than the first. `SnowChain_<wheel>` turns with its wheel. Paint goes on `<Id>_Body_Paint`, `_Hood`, `_Tailgate`, `_Tailgate_Accent`, `_Door_*` and `_DropSide_*`, so those meshes should hold body paint only. The other `_Accent` meshes are the second colour of two-tone trucks and keep it.
 
 Each steering wheel has its own angle, so parts that turn with it (knuckles) should follow the attachment `Chassis.Steer_<wheel>`. The `SteerAngle` attribute is the inner front wheel. Fixed middle axles (`ML/MR`) only carry weight: they roll freely and do not drive or brake.
 

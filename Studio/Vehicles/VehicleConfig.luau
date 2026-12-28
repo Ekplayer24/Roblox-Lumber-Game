@@ -159,7 +159,7 @@ VehicleConfig.Paints = {
 
 -- Meshes that count as body paint, after the "<Model>_" part of the name.
 VehicleConfig.PaintParts = {
-	Body_Paint = true, Hood = true, Tailgate = true,
+	Body_Paint = true, Hood = true, Tailgate = true, Tailgate_Accent = true,
 	Door_L = true, Door_R = true, Door_RL = true, Door_RR = true,
 	DropSide_L1 = true, DropSide_L2 = true, DropSide_L3 = true,
 	DropSide_R1 = true, DropSide_R2 = true, DropSide_R3 = true,
