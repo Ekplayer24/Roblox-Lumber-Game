@@ -304,7 +304,7 @@ end)
 
 UIKit.fit(function(scale: number, _w: number, h: number)
 	panelScale.Scale = scale
-	local side = math.clamp(h * 0.95 - 334, 60, 170)
+	local side = math.clamp(h * 0.95 - 334, 48, 170)
 	square.Size = UDim2.fromOffset(300, side)
 	hueBar.Position = UDim2.fromOffset(20, 164 + side + 14)
 	hueBar.Size = UDim2.fromOffset(300, 22)
