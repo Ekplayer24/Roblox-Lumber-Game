@@ -8,7 +8,7 @@ local VehicleConfig = {}
 -- PAINT GAMEPASS ----------------------------------------------------------
 -- Paste the pass ID here once it exists (Creator Hub > Monetization > Passes).
 -- While it is 0 nobody can use paint in the live game.
-VehicleConfig.PaintGamepassId = 0
+VehicleConfig.PaintGamepassId = 2133594213
 -- Lets everyone try paint in Studio while the ID above is still 0.
 VehicleConfig.FreePaintInStudio = true
 
