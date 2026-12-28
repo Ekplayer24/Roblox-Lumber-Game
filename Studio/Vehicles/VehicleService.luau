@@ -281,7 +281,11 @@ function VehicleService.buyUpgrade(player: Player, vehicleId: string, kind: Vehi
 end
 
 function VehicleService.setPaint(player: Player, vehicleId: string, paintId: string): Result
-	if paintId ~= VehicleConfig.StockPaint and not VehicleStats.paint(paintId) then
+	local paint = VehicleStats.paint(paintId)
+	if paint then
+		paintId = paint.Id -- custom colours always in capitals
+	end
+	if paintId ~= VehicleConfig.StockPaint and not paint then
 		return result(player, "BadRequest")
 	elseif not VehicleData.isReady(player) then
 		return result(player, "NotReady")

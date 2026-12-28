@@ -6,7 +6,7 @@ All stats, prices, paint colours and the gamepass ID are in `VehicleConfig.luau`
 |---|---|
 | `VehicleConfig`, `VehicleStats` | `ReplicatedStorage.TimberVehicles` |
 | `VehicleRig`, `VehicleData`, `VehicleService`, `VehicleServer` | `ServerScriptService.TimberVehicles` |
-| `VehicleDriver` | `StarterPlayer.StarterPlayerScripts` |
+| `VehicleDriver`, `PaintUI` | `StarterPlayer.StarterPlayerScripts` |
 | Truck models, named by vehicle ID | `ServerStorage.VehicleModels` |
 
 `VehicleModels.PupPickup` is a plain block stand-in with the Pup's measurements until the real model is imported.
@@ -16,12 +16,13 @@ All stats, prices, paint colours and the gamepass ID are in `VehicleConfig.luau`
 - **Engine** raises top speed and acceleration. **Suspension** raises load capacity. Three levels each, bought with cash.
 - A fully upgraded capacity vehicle stays slower than a stock speed vehicle of its category, and a fully upgraded speed vehicle carries less than a stock capacity one. The server prints a warning if the numbers break this.
 - **Overloading is allowed.** A full load leaves 60% of top speed. At twice the capacity it is 25%, with slower and smaller steering, stiffer springs and a lower ride. It gets no worse after that.
-- **Paint** needs the gamepass. Set `PaintGamepassId`. The colour is saved, but only shown while the player owns the pass.
+- **Paint** needs the gamepass. The colour is saved, but only shown while the player owns the pass (`PaintGamepassId`). A paint ID is one of the quick picks in the config or any colour as `#RRGGBB`.
 
 ## For other scripts
 
 - Server: `VehicleService.grant(player, id)`, `.spawn(player, id, cframe)`, `.removeAll(player)`.
 - Client: `TimberVehicles.Remotes` has `GetGarage`, `BuyUpgrade(id, "Engine" | "Suspension", level)`, `SetPaint(id, paintId)` and `GarageChanged`.
+- Paint screen: opens from the Paint prompt on the player's own truck (P), or with `TimberVehicles.OpenPaint:Fire(vehicleModel)` on the client.
 - Logs count as load when they are tagged `Log` and lie in the bed. Weight comes from a `LogWeight` attribute, or from `TreeType` (names as in `Config.Trees`).
 - Vehicles are tagged `TimberVehicle` and carry attributes such as `Load`, `MaxLoad`, `Overloaded`, `TopSpeed` and `CurrentTopSpeed`.
 

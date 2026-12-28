@@ -70,7 +70,11 @@ function VehicleStats.loadEffect(load: number, maxLoad: number): VehicleConfig.L
 	}
 end
 
+-- A paint is one of the quick picks in the config, or any colour written as "#RRGGBB".
 function VehicleStats.paint(paintId: string): VehicleConfig.Paint?
+	if paintId:match("^#%x%x%x%x%x%x$") then
+		return { Id = paintId:upper(), Name = "Custom", Color = Color3.fromHex(paintId) }
+	end
 	for _, paint in VehicleConfig.Paints do
 		if paint.Id == paintId then
 			return paint
