@@ -9,7 +9,7 @@ All stats, prices, paint colours and the gamepass ID are in `VehicleConfig.luau`
 | `VehicleDriver`, `PaintUI` | `StarterPlayer.StarterPlayerScripts` |
 | Truck models, named by vehicle ID | `ServerStorage.VehicleModels` |
 
-`VehicleModels.PupPickup` is a plain block stand-in with the Pup's measurements until the real model is imported.
+`VehicleModels.PupPickup` is the real model (asset 82558425968686). To add another truck: upload its `.fbx`, unlink the package, name it by its vehicle ID, and set every `TextureID` to `rbxassetid://134307799346963`, the palette all vehicles share (the importer drops it). Give glass a transparency of 0.55, and set `Color` on the paint parts to the factory colour, which the paint screen shows.
 
 ## Rules
 

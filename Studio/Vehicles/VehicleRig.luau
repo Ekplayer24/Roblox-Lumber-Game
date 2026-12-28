@@ -12,6 +12,7 @@ local VehicleConfig = require(shared.VehicleConfig)
 local VehicleRig = {}
 
 local SPRING_LENGTH = 2 -- studs between the spring mount and the axle at normal height
+local SEATED_HEIGHT = 3.75 -- studs from the seat to the top of a sitting player's head
 
 export type Wheel = { code: string, spring: SpringConstraint, axle: CylindricalConstraint }
 export type Rig = {
@@ -292,7 +293,13 @@ function VehicleRig.build(model: Model, vehicleId: string): Rig
 	local seat = Instance.new("VehicleSeat")
 	seat.Name = "DriverSeat"
 	seat.Size = Vector3.new(1.6, 0.4, 1.6)
-	seat.CFrame = frame * CFrame.new(wheelAt.X, wheelAt.Y - 1.35, wheelAt.Z + 1.7)
+	-- low enough that the driver's head stays under the roof
+	local seatY = wheelAt.Y - 1.35
+	if byName.Headliner then
+		local roof = boundsOf({ byName.Headliner }, frame).min.Y
+		seatY = math.clamp(roof - SEATED_HEIGHT - seat.Size.Y / 2, seatY - 0.9, seatY)
+	end
+	seat.CFrame = frame * CFrame.new(wheelAt.X, seatY, wheelAt.Z + 1.7)
 	seat.Transparency = 1
 	seat.CanCollide = false
 	seat.CanTouch = false -- only the prompt seats players
