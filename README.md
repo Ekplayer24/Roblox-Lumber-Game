@@ -1,606 +1,560 @@
-# TimberWorks — Roblox lumber game
+# TimberWorks
 
-A slightly low-poly Roblox logging / sawmill / tycoon game in the style of
-Lumber INC. **Chop. Haul. Mill. Sell.**
+A Roblox logging game. **Chop. Haul. Mill. Sell.**
 
-- **Game name:** TimberWorks (lives in `Config.GameName` only — do not
-  rename it anywhere else).
-- **Repo:** [Ekplayer24/Roblox-Lumber-Game](https://github.com/Ekplayer24/Roblox-Lumber-Game)
-  (public since Dec 21, 2026), branch `main`.
-- **Progress tracker (live source of truth):**
-  [TimberWorks — Progress Tracker](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
-  — Dashboard tab up front, every item with a status, file/preview links,
-  and a daily log. Sheet totals and row numbers shift after deletes and
-  with every run; **the sheet is the live source, not this file.** Do not
-  restyle the sheet — its design is locked.
+Fell trees, load the logs onto your truck, turn them into planks at the refinery, stack the planks on pallets and send them off on the cargo ship. Earn cash, buy better tools and bigger vehicles, and reach harder forests.
 
-## Current status — Dec 26, 2026
+| | |
+|---|---|
+| Repo | [Ekplayer24/Roblox-Lumber-Game](https://github.com/Ekplayer24/Roblox-Lumber-Game), branch `main` |
+| Studio place | **Lumber Game**, place ID `102771499098174` |
+| Item list | [Progress tracker](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit) (Google Sheet) |
+| Last updated | 30 December 2026 |
 
-- **Sheet: 299 total / 198 Done / 66.2%.** Repo HEAD `510d459`.
-- **Trees are fully done — 157/157.** All 17 tree types, each with base +
-  6 shape variants + snowy Winter version + Felled version, plus all 17
-  felled-leaves ground batches. No tree work remains except Studio-phase
-  wiring (chop system, respawn, seasons).
-- **Also done:** map props batch 1 (Pallet, Crate, Biome Signpost, Billboard, Tree Price Board, Rainbow Tree), both lamps (Street Lamp, Placeable Lamp). **Leaderboard board rebuilt Dec 24 ~9:47pm** to the approved exact reference (see §10) — 8.26 × 6.36 × 1.15 studs, 14,545 tris; the X-brace design is dead. Donation board rebuilt to the same reference (14,494 tris) and Billboard rebuilt industrial (42 × 43 × 7.39 studs, 4,820 tris).
-- **Done Dec 26:** all 15 tools — Twig/Ironwood/Heavy/Frostbite/Arctic axes, Scrap Saw, Ripsaw, Timber Chainsaw, Dynamite + 6 extra wave-3 saws (Emberjaw, Grovekeeper, Stormtooth, Kerf Runner, Limb Shuttle, High Reach); vehicles wave 1 (Pup, Ranch, Flatbed Runner, Big Hauler, Mammoth Hauler + 6 trailer variants); buildings (Dealership, TimberlineTools, Refinery + Drawbar Trailers + Whetstone shack); Lamp v3/v4; Tree Price Board refresh; Biome Signpost rework; Street Lamp modern-LED rework + tripod variant; full 17-type tree audit (0 loose pieces); RainbowTree loose pieces fixed (30 → 0).
-- **Tri counts verified Dec 26:** all 18 vehicle/building models pass — biggest single mesh 4,923 tris, well under the 20,000-per-part cap. Import each model as its separate parts, not merged into one.
-- **Next up:** islands/terrain (both islands, bridge, harbor + cargo ship). Then vehicles waves 2–4, then the Studio phase.
-- **Studio starts only once every model wanted right now is done.**
-  No scripts, wiring, or placement until then.
+**How to read this file**
 
-## 1. Core game loop
+- **Built** means the model or script exists. Most models have not been imported into Studio yet.
+- **Unfinished** means it was started, or it exists and still needs changes.
+- **Planned** means it is wanted in the game but not started.
+- **Ideas** have been raised but not given the go-ahead.
 
-1. **Chop:** fell trees with axes (health bar, e.g. "Oak 9/15") and cut
-   felled logs further with saws.
-2. **Haul:** drag straight logs into a truck bed (F = Load log, E/Q rotate)
-   and drive them to the sawmill.
-3. **Process (sawmill line):** Debarker → Canter → Resaw → Sander →
-   Palletizer. Logs become planks *of that tree type*.
-4. **Ship:** planks load onto pallets; forklifts carry pallets to the
-   **cargo ship** at the harbor/dock. **Pallets go on a cargo ship, NOT a
-   train** — there is no train station in this game.
-5. **Sell & expand:** earn cash, unlock faster machines, hired workers,
-   new biomes, bigger vehicles.
+## Contents
 
-Key mechanics that shape everything else:
+1. [Status](#1-status)
+2. [How the game plays](#2-how-the-game-plays)
+3. [Trees](#3-trees)
+4. [Tools](#4-tools)
+5. [Vehicles](#5-vehicles)
+6. [Trailers and hitches](#6-trailers-and-hitches)
+7. [Loads, upgrades and paint](#7-loads-upgrades-and-paint)
+8. [Buildings, pallets and the cargo ship](#8-buildings-pallets-and-the-cargo-ship)
+9. [Props](#9-props)
+10. [Map](#10-map-planned)
+11. [Rolling logs, mud and road hazards](#11-rolling-logs-mud-and-road-hazards-planned)
+12. [Economy and progression](#12-economy-and-progression-planned)
+13. [World systems](#13-world-systems-planned)
+14. [UI](#14-ui)
+15. [Animations and sound](#15-animations-and-sound)
+16. [Ideas waiting for a go-ahead](#16-ideas-waiting-for-a-go-ahead)
+17. [Open questions](#17-open-questions)
+18. [Art and modelling rules](#18-art-and-modelling-rules)
+19. [Scripts and Studio](#19-scripts-and-studio)
+20. [Repository layout](#20-repository-layout)
 
-- **Logs have NO inventory.** Logs are placed onto the vehicle and dumped
-  into the sawmill. That is why there is no player trading or auction
-  house (rejected — see §8).
-- **The sawmill is shared/server-wide.** Everyone in a server uses the
-  same sawmill; upgrades apply to the whole server.
-- **The cargo ship is shared too.** Payouts are shared equally among
-  contributors; idle players get nothing (see §7).
+## 1. Status
 
-## 2. Art direction — the hard rules
+### Built
 
-Style: **slightly low-poly, NOT hard low-poly.** Soft, detailed canopies
-with gentle facets and dense leaf clusters, like
-`Assets/reference/tree-ingame.png`. Trunks are tapered cylinders, slightly
-bent, with a few small branches. Muted greens for leaves, warm browns for
-bark. Leaves and branches sway gently in the wind (a Studio-phase system).
+| Area | What exists |
+|---|---|
+| Trees | All 17 types with their shapes, winter versions, felled versions and leaf batches, plus the Rainbow Tree |
+| Tools | 18 tools: 6 axes, 10 saws, a chainsaw and dynamite |
+| Tool animations | Carry, equip, unequip and use for all 18 tools |
+| Vehicles | 23 of the 31 on the list |
+| Trailers | All 6 |
+| Buildings | Dealership, tool shop, axe shop, trailer shop, refinery and port |
+| Shipping | Cargo ship and pallet models |
+| Props | Boards, podium, lamps, power lines, fence, signpost and billboard |
+| Vehicle scripts | Driving, engine and suspension upgrades, overloading, paint and saving |
+| Paint gamepass | Connected, with a full colour picker and a logo |
+| UI | Loading screen, Home page and paint screen |
+| Drive-through script | Vehicles pass through fences and felled power lines |
 
-These rules are not negotiable:
+### Unfinished
 
-- **Breakpoint = ONLY a subtle step where the trunk gets slightly
-  thinner at each log-split height. NO dark notch, NO light lip/ring, NO
-  groove, NO visible band.** An earlier run built thick pale rings and
-  they look horrible — that style is dead, never repeat it.
-  The reference is the Lumber INC trunk in the reference screenshots: stacked
-  tapered segments with just a seam at each joint.
-- **NO stump.** When a tree is cut down, nothing stays behind — the tree
-  just disappears once felled.
-- **Felled trunks keep a broken/jagged base end** (like the top end, not a
-  flat clean-cut face). **Straight logs keep flat sawn ends with wood
-  rings** (those are sawn, not broken).
-- **Colours:** leaves and trunks just slightly darker than the earliest
-  versions, on ALL trees.
-- **Every render gets checked against the reference screenshots in
-  `Assets/reference/` BEFORE committing.** A render that doesn't match the
-  reference look gets fixed first — never committed hoping nobody notices.
-- **Game icon + thumbnails are Blender renders from the actual game
-  models — never synthetic images.** Done when the game is ready for
-  its page.
+**Driving**, from the first test drive of the Pup Pickup:
 
-## 3. Blender pipeline & optimization
+- [ ] Make every truck slightly bigger compared with the player, all by the same amount
+- [ ] Let vehicles drive over small bumps, and fix the suspension
+- [ ] Add a driving screen with speed and load
+- [ ] Stop players from equipping tools while driving
+- [ ] Hide the load straps when the bed is empty
+- [ ] Test paint on the tailgate panel, the lowered seat, and logs in the bed of the real Pup Pickup
+- [ ] Import the other trucks. Only the Pup Pickup is in Studio so far
 
-Assets are made in **Blender and Spline outside Roblox Studio** and
-imported later as FBX — **never built from Studio parts**. Studio is only
-for scripts, wiring, and placement. Trees are built in Blender (not
-Spline) because the deliverable is `.blend` + `.fbx`, which Spline cannot
-produce.
+**Vehicle models**
 
-- **Scale:** 1 Blender unit = 1 Roblox stud.
-- **Shading:** flat-shaded, using a single shared **32-colour palette**
-  (`palette.png`) so all assets share 1 material per pack. One material
-  per mesh — no extra materials or textures.
-- **Origin:** base centre (Z = 0 in Blender) for trees and props; player
-  grip handle for tools; hinge edges for doors/hood/tailgate; main pivot
-  pin for crane booms/grapples; exact axle centre for wheels.
-- **Per-model deliverables:** `.blend` + `.fbx` + exactly **one** preview
-  render (`<Model>_preview.png`) in the model's `previews/` folder.
-  No progress screenshots, no `small/` subfolders, no extra files in
-  `previews/`. `palette.png` is a tracked per-model artifact — commit it
-  with the model. `.blend1` files are ignored repo-wide.
-- **Tri counts (hard rules):**
-  - **Hard cap: 20,000 triangles per MeshPart** (Roblox's limit — one
-    mesh, one material). Never ship a mesh over 20k tris.
-  - **Trees target ~10k tris or less per whole model.**
-  - **Repeated scatter props** (leaf batches, bushes, rocks, lamps) aim
-    low — a few hundred to ~2.5k tris each.
-  - **Check the tri count in Blender before exporting every model** and
-    record it in the commit note / sheet row. If over target, decimate or
-    split along natural seams.
-- **Export:** apply transforms first (`Ctrl + A` → Scale & Rotation),
-  check face normals, export `.fbx` with Selected Objects, Apply Scalings:
-  FBX Units Scale, Forward `-Z` / Up `Y`.
-- **Studio import:** Collision Fidelity `Box` or `Hull` on logs/pallets;
-  `PreciseConvexDecomposition` only on hollow truck beds if needed (or
-  build invisible welded collision walls for the bed floor/sides).
-  Upload `palette.png` once and reuse its `rbxassetid://` across mesh parts.
+- [ ] Build the last 8 vehicles (see [Vehicles](#5-vehicles))
+- [ ] Add the ball hitch to the small buggies and SUVs
+- [ ] Fit straps to the logs only, with no more than the load needs
+- [ ] Make two of the trailers slightly longer
+- [ ] Animate getting in and out, driving, doors, hoods, tailgates, trunks and other moving parts
 
-### Blender MCP — known gotchas (learned Dec 24)
+**Tools**
 
-- The official Blender MCP extension **refuses to start its server unless
-  System → Allow Online Access is ON**, and auto-start only fires at
-  launch. If the server won't start after a crash: turn online access on,
-  fully restart Blender, and check the add-on is still enabled
-  (Preferences → Add-ons; a crash can reset preferences and disable it).
-- Open Blender Preferences via the **Edit menu only** — Ctrl+, opened
-  Preferences windows refuse input. The Python Console does not accept
-  typed text. A timed-out paste may not have landed — always verify the
-  field before assuming it sent.
+- [ ] Import the tool models. In the last test, every tool except the Twig Axe was still a block stand-in
+- [ ] Fix the axe that clips through the head, and make the swings stronger
+- [ ] Upload the animations and add their IDs, so they play in the live game
 
-## 4. Trees — roster, variants, chop flow
+**Buildings**
 
-Build order (all 17 done): Pine (small), Oak, Birch, Dead Snag, Pine
-(medium), Cedar, Sakura, Ash, Shumard Oak, Pine (large), Amur Cork,
-Osakazuki, Hardwood, Jacaranda, Redwood, Golden, Overwood.
+- [ ] Make the trailer shop and refinery much bigger, and the axe shop slightly bigger
+- [ ] Straighten the crooked log pile
+- [ ] Build the pallet building and the lamp shop
 
-| # | Tree | Price* | Hits* | Height | Look |
+**Shipping and UI**
+
+- [ ] Script the ship: loading, pay, departure and return
+- [ ] Replace the old in-game display, where buttons sit behind Roblox's own toolbar
+- [ ] Build the remaining screens (see [UI](#14-ui))
+
+### Not started
+
+- The map
+- The main gameplay: chopping, sawing, dragging logs, the refinery, selling and tree respawn
+- Everything marked **Planned** below
+
+## 2. How the game plays
+
+1. **Chop.** Fell a standing tree with an axe. The tree has a health bar, such as "Oak 9/15".
+2. **Cut.** Saw the felled tree into shorter logs along the marked cut lines.
+3. **Haul.** Drag logs with the mouse into a truck bed or trailer and drive to the refinery.
+4. **Mill.** Logs go into the refinery and come out as planks of that tree type.
+5. **Build pallets.** Nails and planks go to the pallet building, which makes empty pallets. The pallets go to the refinery, which stacks the finished planks on them.
+6. **Ship.** Forklifts, or trucks that carry pallets, bring the loaded pallets to the port and the cargo ship.
+7. **Earn and grow.** Spend cash on tools, vehicles, trailers and upgrades to reach better trees.
+
+**Rules that shape everything else**
+
+- **Logs have no inventory.** They are real objects that get dragged, loaded and dropped.
+- **The refinery is shared.** Everyone in the server uses the same one, and its upgrades help everyone.
+- **The cargo ship is shared.** Its pay is split equally between the players who helped.
+- **Axes fell trees, saws cut what is on the ground.** Saws never fell a standing tree. Dynamite and vehicle-mounted saws are the exceptions.
+
+### Handling logs (planned)
+
+- Click and hold a log, move it with the mouse and drop it in the truck.
+- Only straight logs are hauled. Branches are debris and stay on the ground.
+- Loose logs roll around in the bed. Upgraded trucks strap the load automatically while driving and release it when parked.
+- To saw, the player locks onto the log and holds left click. Letting go pauses the cut, and a key or on-screen button cancels it.
+
+## 3. Trees
+
+**Built:** all 17 types. Each has a base model, shape variants, a snowy winter version, a felled version and a batch of loose leaves.
+
+| # | Tree | Price* | Hits* | Log weight* | Look |
 |---|---|---|---|---|---|
-| 1 | Pine (small) | $120 | 8 | ~6 studs | Small conifer, dark green |
-| 2 | Oak | $145 | 12 | ~8 studs | Brown trunk, round green canopy |
-| 3 | Birch | $193 | 22 | ~10 studs | White bark, black stripes, light leaves |
-| 4 | Dead Snag | $90 | 6 | ~8 studs | Bare grey dead trunk, no leaves |
-| 5 | Pine (medium) | $200 | 15 | ~10 studs | Medium conifer, dark green |
-| 6 | Cedar | $260 | 30 | ~13 studs | Tall straight trunk, blue-green foliage |
-| 7 | Sakura | $286 | 38 | ~9 studs | Pink blossom leaves |
-| 8 | Ash | $352 | 45 | ~14 studs | Tall straight trunk, grey-green leaves |
-| 9 | Shumard Oak | $237 | 23 | ~10 studs | Darker oak, big canopy |
-| 10 | Pine (large) | $320 | 25 | ~15 studs | Large conifer, dark green |
-| 11 | Amur Cork | $370 | 49 | ~9 studs | Corky brown bark, sparse leaves |
-| 12 | Osakazuki | $429 | 65 | ~9 studs | Red/orange maple-like leaves |
-| 13 | Hardwood | $440 | 68 | ~12 studs | Thick dark trunk, dense canopy |
-| 14 | Jacaranda | $578 | 42 | ~10 studs | Purple flowers |
-| 15 | Redwood | $1,500 | 150 | ~20 studs | Giant reddish trunk, huge canopy |
-| 16 | Golden | $1,999 | 240 | ~10 studs | Gold trunk and gold leaves |
-| 17 | Overwood | $3,300 | 455 | ~18 studs | Huge dark endgame tree |
+| 1 | Pine (small) | $120 | 8 | 40 | Small dark green conifer |
+| 2 | Oak | $145 | 12 | 60 | Brown trunk, round green canopy |
+| 3 | Birch | $193 | 22 | 70 | White bark with black stripes |
+| 4 | Dead Snag | $90 | 6 | 50 | Bare dead trunk, no leaves |
+| 5 | Pine (medium) | $200 | 15 | 80 | Medium conifer |
+| 6 | Cedar | $260 | 30 | 100 | Tall straight trunk, blue-green |
+| 7 | Sakura | $286 | 38 | 110 | Pink blossom |
+| 8 | Ash | $352 | 45 | 130 | Tall trunk, grey-green leaves |
+| 9 | Shumard Oak | $237 | 23 | 90 | Darker oak, big canopy |
+| 10 | Pine (large) | $320 | 25 | 120 | Large conifer |
+| 11 | Amur Cork | $370 | 49 | 140 | Corky bark, sparse leaves |
+| 12 | Osakazuki | $429 | 65 | 160 | Red and orange maple leaves |
+| 13 | Hardwood | $440 | 68 | 170 | Thick dark trunk, dense canopy |
+| 14 | Jacaranda | $578 | 42 | 200 | Purple flowers |
+| 15 | Redwood | $1,500 | 150 | 300 | Giant reddish trunk |
+| 16 | Golden | $1,999 | 240 | 350 | Gold trunk and leaves |
+| 17 | Overwood | $3,300 | 455 | 500 | Huge dark endgame tree |
 
-\* Prices and hit counts are **Lumber INC placeholders for tuning, not
-final**. Do not put values/prices in modeling prompts — those come later.
+\* Placeholders, to be tuned before release. Weight is per log piece.
 
-**Favourite tree: Birch.**
+- **Shapes:** Standard, Small, Tall, Curved, Wide and Sparse. Dead Snag has Standard, Short, Tall, Leaning, Broken Top, Forked and Burnt instead.
+- **Rainbow Tree (model built):** a rare glowing tree that changes colour. It has a 1 in 10,000 chance to appear in one of 5 set areas, only one at a time. It pays a fixed $500,000 and gives the "Chase the Rainbow" badge.
 
-### Variants — 6 per type
+### Falling, splitting and respawning (planned)
 
-**Standard, Small, Tall, Curved** (leaning/bent trunk), **Wide** (broad
-canopy — the slightly-wider version; bases keep their current width),
-**Sparse** (thin canopy). **Twin is REMOVED from all trees** — no Twin
-variant for any tree. Dead Snag adapts to 7 variants instead: Standard,
-Short, Tall, Leaning, Broken Top, Forked, Burnt — with a colour split:
-Standard, Tall, Forked are all brown; Short, Leaning, Broken Top are all
-gray; Burnt is charred dark (no mixed brown+gray patches on one trunk).
+- A felled tree splits into 3 to 4 straight logs with flat sawn ends, plus 2 to 4 branch pieces.
+- The felled trunk has a broken, jagged base. No stump is left behind.
+- A new tree grows in about 2 minutes later, as a random shape of the same type.
+- Better trees need better tools.
 
-Plus, per type:
+## 4. Tools
 
-- **Winter version** — a snowy version of the type's Standard shape (snow
-  on the canopy tiers), one per type, not per shape-variant. All 17 exist.
-- **Felled version** — the whole tree lying down, trunk + canopy
-  horizontal, following the type's Standard shape, with ~9–10 loose
-  leaves scattered on the ground, canopy resting naturally with no
-  clipping. All 17 exist.
-- **Felled-leaves batch** — one standalone prop per tree type, ~20 loose
-  leaves lying on the ground, walk-through and uninteractable (no
-  collision). All 17 exist.
+**Built:** all 18 models and their animations. Axes and the chainsaw are carried on the back, saws on the waist and dynamite on the belt.
 
-### Chop flow (Studio-phase system)
-
-Saw the standing tree (health bar) → it falls → splits into **3–4
-straight uniform logs** (flat cut ends with wood rings) + **2–4 branch
-pieces max** (debris only — cannot be picked up, stay on the ground).
-Fallen logs can be sawn further (red cut line). Only straight logs are
-hauled, and they must fit the truck bed. Felled logs roll with collision
-physics. **Tree respawn: ~2 minutes** (tunable in Config) — each respawn
-picks a **random variant** of that spot's tree type, growing in (scale-up
-or fade-in, not a pop-in). Rocks are permanent and never move or respawn.
-
-### Seasons (Studio-phase system)
-
-Trees change with the real-world seasons — winter shows the snowy Winter
-versions, spring = fresh light green, summer = lush green, fall =
-orange/red/yellow. Date-based seasonal swapping is wired up in the Studio
-phase; the map is built to look right in winter too.
-
-### Planned event variants (not built yet)
-
-- **Lightning Struck (storm event):** any tree can be struck during a
-  storm — charred blackened look with a slight glow, worth ~1.5x its
-  normal price, same hits.
-- **Halloween event trees:** Ghost Tree ($420, 30 hits — pale glowing
-  white, see-through leaves), Bonewood ($340, 87 hits — bare white
-  branches, no leaves), Veinwood ($720, 205 hits — dark trunk with
-  glowing red veins).
-
-Wood stages: Tree Stump, Raw Unbarked Log, Debarked Log, Rough Cant, Cut
-Planks, Sanded Planks, Finished Lumber Pallet (wrapped/strapped).
-
-## 5. Map — two islands, 7 biomes
-
-**TWO ISLANDS.** The spawn island holds the dock + cargo ship and the
-dealership. A big long bridge connects it to a second island holding ALL
-the trees in different biomes, with dirt paths, paved paths, and roads
-connecting everything, plus tunnels and bridges on that island too.
-
-| Biome | Trees | Notes |
+| Tool | Kind | Notes |
 |---|---|---|
-| Needlewood Forest | Pine small, Pine medium, Pine large | Conifer forest |
-| Acorn Woods | Oak, Shumard Oak | Meadow past the bridge |
-| Silverwood | Birch, Ash | — |
-| Misty Highlands | Cedar, Redwood | High ground |
-| Blossom Grove | Sakura, Osakazuki, Jacaranda | Flowering trees |
-| Ironwood Forest | Hardwood, Amur Cork | — |
-| Eldwood | Golden, Overwood, Dead Snag | Endgame / rare trees |
+| Twig Axe | Axe | Free starter axe. The model in Studio is named "Test Axe" |
+| Ironwood Axe | Axe | Mid tier |
+| Heavy Axe | Axe | High tier, slow overhead slam |
+| Frostbite Axe | Axe | Premium, ice |
+| Arctic Axe | Axe | Premium, double-headed |
+| Ridgeline Axe | Axe | Axe blade in front, digging blade behind |
+| Scrap Saw | Hand saw | Starter saw |
+| Ripsaw | Hand saw | High tier |
+| Old Growth Crosscut | Hand saw | Long two-handled saw |
+| Emberjaw Saw | Enchanted saw | Fire |
+| Grovekeeper Saw | Enchanted saw | Forest |
+| Stormtooth Saw | Enchanted saw | Storm |
+| Kerf Runner | Powered saw | Spinning round blade |
+| Limb Shuttle | Powered saw | Back-and-forth blade |
+| High Reach Saw | Powered saw | Chainsaw on a pole |
+| Riverbend Band Saw | Powered saw | Looped blade |
+| Timber Chainsaw | Chainsaw | High tier or gamepass |
+| Dynamite | One use | Tap to place, hold to throw. The explosion is planned |
 
-Biome names are deliberately slightly different from the tree names in
-that biome. Max 7 biomes right now. A future third island (volcano/desert
-biome) is planned but not started.
+**Planned:** a splitting maul, and a cant hook for rolling loose logs by hand.
 
-**Map contents:**
+## 5. Vehicles
 
-- **Spawn island:** harbor/dock + cargo ship, dealership (vehicle shop,
-  showroom + open lot), leaderboard + donation boards with the money
-  podium, spawn area.
-- **Tree island:** the 7 biomes, dirt/paved paths, roads with markings,
-  tunnels, bridges, waterfalls with moving water (model as geometry with
-  a water material now; flow animation is Studio-phase), a river/pond,
-  rocks, bushes, spawn area, vehicle area, terrain with hills.
-- **Buildings (map-phase Blender builds):** **Timberline Tools** (tool
-  shop — wooden shop with NPC John counter and tool displays),
-  **Dealership** (showroom + open lot, D-&-N style from
-  `Assets/reference/vehicles/`), **Refinery / plankifier** (the building
-  that turns logs into planks — big doors, chimney, saw-blade details,
-  log pile).
-- **Decor:** decorative bushes, rocks, street lamps/lights, placeable
-  item lamps (a placeable lamp is also a buyable consumable — see §7).
-- **Biome signposts:** tall wooden posts with directional planks, one per
-  biome name + arrow, TimberWorks wooden style (reference:
-  `Assets/reference/signs/biome-signpost-street-signs.png`).
-- **Billboards:** advertising billboards around the map promoting
-  gamepasses and shop items — changeable ad face (Studio swaps the ad).
-- **Tree price board:** a BIG board on the route (bridge) to the tree
-  island showing the current price of each tree type — same board style
-  as the leaderboard board. Model is done (17 rows, "$000" placeholders);
-  the hourly variable prices are a Studio system (see §7).
-- **Rainbow Tree spawn areas:** 5 designated spawn areas anywhere on the
-  map (see §7).
+**Built: 23 of 31.** Every vehicle beats the others in its category at either speed or capacity.
 
-Map scale is the same size as the Lumber INC game map.
+### Pickups and haulers
 
-## 6. Sawmill & production
+Speed and load are the starting numbers in `VehicleConfig.luau`. "Logs shown" is the number of logs on the preview model.
 
-- **Sawmill line:** Debarker → Canter / Headrig → Resaw → Sander /
-  Planer → Sorting & Palletizer. Each machine has tiers 1–3.
-- **Pallet:** the sawmill's finished product AND the shipping unit — a low-poly wooden pallet
-  (slatted base) with a neat stack of sawn planks on top, warm wood
-  tones, optionally strapped. Model is done (2,214 tris). (Crates were scrapped Dec 27, 2026 — pallets replaced them as the shipping unit.)
-- **Refiner → planks → pallets → cargo ship:** logs put into the refiner
-  become planks OF THAT TREE TYPE; planks load onto pallets; forklifts
-  (capacity 1–4 by model) move pallets to the **drop zone on the cargo
-  ship** — just drive the pallet to the drop zone, no complex loading
-  step, and it auto-places onto the best spot. No forklift loading
-  animation.
-- **Ship cycle:** you get paid every time a pallet is loaded. Once the
-  ship is FULL it leaves AUTOMATICALLY and everyone in the server gets a
-  bonus (paycheck); a new empty one arrives shortly. A progress bar at
-  the top of the screen shows how full the ship is. Payouts are shared
-  equally across the server — but only players who actually contributed
-  (broke down logs or transported logs to the sawmill) get paid; idle
-  players get nothing.
-- **Order Board & Truck Loading Dock:** visual parking stalls with glowing
-  zone indicators; local pickups, delivery trucks, bulk freight.
-- **Sawmill upgrades (approved):** faster machines, auto-sorter, more
-  planks per log — server-wide, since the sawmill is shared.
+| Vehicle | Category | Best at | Top speed | Max load | Logs shown | Hitch |
+|---|---|---|---|---|---|---|
+| Pup Pickup (starter) | Pickup | Speed | 90 | 300 | 5 | Ball |
+| Ranch Pickup | Pickup | Capacity | 70 | 500 | 14 | Ball |
+| Big Hauler | Medium hauler | Speed | 76 | 600 | 21 | Mid |
+| Crew Hauler (5 seats) | Medium hauler | Speed | 82 | 520 | 12 | Mid |
+| Desert Hauler | Medium hauler | Speed | 88 | 480 | 12 | Mid |
+| Flatbed Runner | Medium hauler | Capacity | 60 | 900 | 2 pallets | Mid |
+| Mule Truck | Medium hauler | Capacity | 62 | 860 | 18 | Mid |
+| Off-Road Hauler (6x6) | Medium hauler | Capacity | 56 | 1,050 | 27 | Mid |
+| Shadow Hauler | Biggest hauler | Speed | 70 | 850 | 18 | Fifth wheel |
+| Mammoth Hauler | Biggest hauler | Capacity | 55 | 1,200 | 33 | Fifth wheel |
+| Yeti Hauler (8x8) | Biggest hauler | Capacity | 50 | 1,500 | 33 | Fifth wheel |
 
-## 7. Economy & systems (Studio phase)
+Speed is in studs per second. 90 is about 56 mph.
 
-All of these are Studio-phase systems unless marked as a
-done model. Full specs in `Studio/DESIGN_NOTES.md`.
+### Scouts
 
-- **Tree price board:** a leaderboard-style board showing the CURRENT
-  price of each tree type. Prices change slightly every hour
-  (server-side, same for all players in the server); sell payouts follow
-  the board's current price. Base prices are the roster prices (§4).
-- **Market events:** random price surges/crashes on the price board
-  (e.g. Pine 2x for 1 hour, or Birch crashes to half price), announced
-  to the server so players rush to chop/sell that type.
-- **Prestige / rebirth — LOCKED:** rebirth 1 at $100k, 2 at $250k, 3 at
-  $500k, 4 at $1M, 5 at $2.5M (max 5). Each rebirth resets cash, loses
-  all vehicles, and adds +10% earnings, stacking to +50%.
-- **Rainbow Tree — rare spawn:** changes colours, shines very bright,
-  spawns with a **1/10000 chance** in one of **5 designated spawn
-  areas** (only one at a time), gives the **MOST MONEY** in the game —
-  **$500,000** (fixed payout, not on the price board; a simple car costs
-  ~$7,000, so the Rainbow Tree is worth ~70 cars). Chopping it grants an
-  achievement (proposed name "Chase the Rainbow"). Separate from the
-  roster Golden tree, which stays as-is. Model is done (9,616 tris);
-  spawn system + colour-cycle animation + achievement are Studio-phase.
-- **Contracts — daily + weekly, MONEY + XP (not coins):** daily 3 per
-  day (Easy/Medium/Hard, tasks rotate — e.g. Easy "Morning Shift" chop 5
-  trees, $400 + 100 XP; Medium "Full Load" deliver 3 pallets, $1,200 +
-  250 XP; Hard "Big Timber" chop 1 Redwood, $2,500 + 500 XP); weekly 3
-  per week ("Lumber Baron" earn $25,000 from selling, $8,000 + 2,000 XP;
-  "Ship It" deliver 25 pallets, $6,000 + 1,500 XP; "Master Logger" chop
-  100 trees, $5,000 + 1,500 XP); rare bonus "Rainbow Hunter" chop the
-  Rainbow Tree, $10,000 + 3,000 XP. All values proposed/tunable.
-- **Storms:** sky turns dark, a hurricane/tornado sweeps through a random
-  area and knocks over trees there — free logs to grab. You see a
-  SPINNING tornado funnel with leaves swirling inside it; the leaves
-  match the real-life season (green spring/summer, orange autumn, white
-  winter). Warning first (sky darkens, wind picks up, leaves sway
-  harder). Players are not damaged — the storm only knocks over trees.
-  Wind sway is always on (gentle, stronger before a storm).
-- **Seasons:** the map changes with the seasons; winter makes some trees
-  worth more.
-- **Day/night cycle:** lighting changes through the day; at night the
-  street lamps and vehicle lights matter.
-- **Daily login streak:** cash + XP, reward grows with the streak;
-  missing a day resets it.
-- **Truck customization:** paint, wheels, decals, bought with in-game
-  money.
-- **Photo / drone camera:** in-game free-fly camera with screenshot
-  capture.
-- **Minimap:** shows biome names; **fog of war** — an area is greyed out
-  until the player drives/walks there, then it unlocks per-biome with a
-  reveal animation. Spawn island is unlocked from the start.
-- **Hidden treasure chests, co-op logging crews, NPC quests from John**
-  (at Timberline Tools, beyond contracts), **daily spin wheel** — all
-  approved, Studio-phase.
-- **One-time-use items (in-game currency ONLY, never Robux):** dynamite
-  (place at a tree's base or a rock — explodes and fells/clears it, one
-  stick = one use, proposed $500) and placeable lamps (buy, place
-  anywhere to light your work area, stays there, proposed $250). Sold at
-  Timberline Tools.
-- **In-game currency packs (Robux → cash):** proposed 10,000 cash / 99
-  Robux, 50,000 / 399, 150,000 / 999. Tunable.
-- **Roblox Premium member benefits:** 5 free dynamite per month
-  (confirmed), plus proposed extras (monthly cash stipend ~$2,000,
-  exclusive Premium-only truck paint/decal).
-- **Asset packs (3, each in BOTH forms — Roblox Creator Marketplace
-  model pack AND downloadable zip of .blend/.fbx files), built once the
-  assets are done:** asset pack (all non-vehicle assets — no vehicles),
-  vehicle pack (all vehicles), tool pack (all tools).
+| Vehicle | Seats | Space | Hitch today |
+|---|---|---|---|
+| Swamp Runner | 4 | Log bed, 5 logs | Ball |
+| Ridge Runner | 4 | Boot, 2 logs or more | None, ball hitch to be added |
+| Iron Mule | 4 | Boot, 5 logs | None, ball hitch to be added |
+| Dune Buggy | 2 | Front trunk, 1 log | None, ball hitch to be added |
+| Trail Rider ATV | 1 plus a passenger | Racks only | None |
 
-**Rejected — do not build:** furniture crafting, player trading + auction
-house, fishing, truck races, weekly photo contest, pet dog, emotes,
-dynamite run-away animation, loading-logs-into-truck animation, forklift
-pallet-loading animation. (Not picked yet, may come later: server-wide
-Rainbow Tree alert + light beacon, hire workers/NPC lumberjacks, build
-your own lumberyard HQ, weekend chop-a-thon, tree planting, mystery
-pallet from the ship.)
+### Work machines
 
-## 8. Tools & vehicles
+| Vehicle | Job | Status |
+|---|---|---|
+| Bantam Forklift | Carries 1 pallet | Built |
+| Twinfork | Carries 2 pallets | Built |
+| Trifork | Carries 3 pallets, the fastest and strongest forklift | Built |
+| Boom Stacker | Small, fast log stacker, 1 to 2 logs | Built |
+| Twin-Arm Loader | Stacker, 3 logs, loads other players' trucks | Built |
+| Grapple Loader | Crane arm with a log claw | Built |
+| Ripsaw Rover | Big circular saw on wheels | Built |
+| Terra Grappler | Larger grapple machine | Not built |
+| Giant Stacker | Largest stacker | Not built |
+| Timber Dozer | Forest machine | Not built |
+| Skidder Loader | Drags logs out of the forest | Not built |
+| Tree Harvester | Cuts trees from the vehicle | Not built |
+| Crane Truck | Lifts trees and logs onto trucks | Not built |
 
-Tools and vehicles are built AFTER the map, BEFORE the Studio phase.
-Modeling only throughout — functionality is wired up in the Studio phase.
+### Helicopters
 
-### Tool progression
+Skyhawk and Phoenix Heli are **not built** yet. They will lift whole felled trees with a winch, rope and grabber.
 
-Start with a low-level axe (**Twig Axe**) and a low-level saw (**Scrap
-Saw**) — only good enough for low-level small trees. Better equipment
-unlocks better trees; tool tiers gate by tree tier (the roster hit counts
-encode difficulty). **Axe = chop the tree down. Saw = cut the felled
-tree/logs further down.** The two tools have distinct jobs; the saw never
-fells a standing tree.
+### What every vehicle needs
 
-A real Wooden Axe is in the Studio place as **'Test Axe'** (a
-Model, not a Tool yet) — converting it into the Twig Axe Tool is
-Studio-phase work.
+- A trunk, a truck bed or a proper log body. Helicopters, ATVs and work machines are the exceptions.
+- A bed that can be used completely, with no wasted space, sized to the game's own logs.
+- Working suspension, turning wheels and a steering wheel that moves.
+- A detailed interior, a realistic engine bay, and doors, hood, tailgate and trunk that open.
+- Working wipers wherever there is a windscreen.
+- Air suspension on the biggest trucks.
+- Room for a Roblox player to walk around it, sit in it and drive it.
 
-Other tools (planned): Heavy Splitting Maul, Hand Saw, Chainsaw (fast
-felling & bucking, fuel/upgradeable blade), Cant Hook / Peavey (rolling
-and nudging loose logs), dynamite. Vehicle-mounted tools are late-game
-unlocks: Tree harvester (vehicle-mounted saw/axe) and Crane truck (lifts
-trees/logs onto trucks).
+## 6. Trailers and hitches
 
-### Vehicle look
+**Built:** all six. Each trailer kind has its own hitch, so only the right class of vehicle can pull it.
 
-Rugged off-roaders: bull bars, roof racks with light bars, snorkels, big
-knobbly off-road tires, roof tents/awnings, chunky and capable, in the
-slightly low-poly style. The reference is mainly for the **suspension +
-undercarriage** detail
-(`Assets/reference/vehicles/offroad-suspension-reference.png`): working
-arms, shocks, coil springs, differential, tow hooks.
+| Trailer | Logs | Hitch | Pulled by |
+|---|---|---|---|
+| Short Trailer | 4 | Ball | Pickups and scouts |
+| Big Short Trailer | 5 | Ball | Pickups and scouts |
+| Long Trailer | 7 | Mid | Medium haulers |
+| Big Long Trailer | 8 | Mid | Medium haulers |
+| Log Trailer (side arms) | 10 | Fifth wheel | Biggest haulers |
+| Big Log Trailer (side arms) | 12 | Fifth wheel | Biggest haulers |
 
-- **Detailed interiors for EVERY vehicle** — seats, dashboard, steering
-  wheel, pedals, door panels.
-- **Vehicle realism:** the steering wheel actually turns, the wheels
-  rotate and steer, working suspension on every vehicle.
-- All vehicles export moving parts as separate child meshes with exact
-  hinge pivots and hollow interiors: doors, hood, tailgate, steering
-  wheel, wheels (FL/FR/RL/RR), crane boom segments, grapple claw,
-  forklift mast + sliding fork carriage, skidder articulation pivot.
-- Planned vehicles include: starter pickup, flatbed log truck (with log
-  harnesses/straps + hydraulic crane boom), yard forklift, grapple
-  skidder, mobile log crane, ATV, log trailer, helicopters. Gamepass
-  ideas: Golden Axe, 2x Cash, VIP Flatbed.
+- The beams on the log trailers stand taller than the load, so players can stack higher.
+- Redwood logs are too long for the Short Trailer.
+- Connecting trailers in the game is still to be scripted.
 
-### Truck weight limits (starting numbers, to tune after play-testing)
+## 7. Loads, upgrades and paint
 
-Logs weigh by tree type (per log piece, proposed): Pine small 40, Dead
-Snag 50, Oak 60, Birch 70, Pine medium 80, Shumard Oak 90, Cedar 100,
-Sakura 110, Pine large 120, Ash 130, Amur Cork 140, Osakazuki 160,
-Hardwood 170, Jacaranda 200, Redwood 300, Golden 350, Overwood 500.
-A felled tree splits into 3–4 pieces, so a whole tree is 3–4x its piece
-weight.
+**Built** and tested in Studio, mostly on a block stand-in. The numbers are starting points.
 
-Truck capacity (MaxLoad, proposed): starter pickup **300**, mid pickups
-**500**, flatbeds **900**, big haulers **1200**; a log trailer adds **+400**.
-Rules: can't load a log if it would push the total over MaxLoad (the drag
-drops it, prompt says "Truck full"); top speed scales down with load (a
-full load ≈ **60% top speed**); the driving UI shows weight used/max
-(e.g. "140/300").
+**Overloading is allowed.** Too much weight makes a truck slower and stiffer.
 
-### Log handling (Studio phase)
+| Load | Top speed left | Handling |
+|---|---|---|
+| Empty | 100% | Normal |
+| Full | 60% | Slightly slower steering, sits a little lower |
+| Twice the limit or more | 25% | Slow, limited steering, stiff springs, sits low |
 
-Click + hold a log, drag with the mouse, drop in the truck; logs roll in
-the bed. Upgraded trucks auto-harness while driving (locked) and release
-when stopped (logs roll again). **Saw cutting system:** the player gets
-locked onto the tree, the saw goes back and forth (handsaws) or the blade
-spins (circular saw / chainsaw); HOLD left click to cut, release PAUSES,
-cancel with a keyboard key (PC) or a button (mobile).
+**Upgrades** are bought with cash, three levels each:
 
-## 9. Code & animation — Studio phase
+| Level | Base price | Engine: speed / acceleration | Suspension: capacity |
+|---|---|---|---|
+| 1 | $1,500 | +7% / +10% | +13% |
+| 2 | $3,500 | +14% / +20% | +26% |
+| 3 | $7,500 | +20% / +30% | +40% |
 
-All game code, animations and UI are built in Roblox Studio (Luau) in the
-Studio phase — not in Blender. Animations (tool swings, vehicle driving,
-doors, holstering) are made with Studio's built-in Animation Editor; no
-new plugins are needed. Models are built in Blender and imported as
-separate MeshParts; the Studio phase wires them up. The repo's prototype
-UI scripts are scrapped — do not re-create them; the Studio phase
-rebuilds them fresh.
+Prices are multiplied for bigger vehicles. Upgrades never erase a category's roles: a fully upgraded capacity truck stays slower than a stock speed truck. The upgrade screen is not built yet.
 
-## 10. Leaderboards & boards
+**Paint** needs the Custom Paint Job gamepass (ID `2133594213`, 300 Robux). Players can use 12 quick picks, a full colour picker or a colour code. Buying the pass, and playing without it, still need a test.
 
-**Three leaderboards:** Hours Played, Money (current cash — richest
-player), Trees Chopped. **Plus a donation board:** Most Donated, same
-board style, in the spawn area. The leaderboard server tracks a fourth
-stat, Donations, alongside the other three.
+**Planned:** wheels and decals bought with in-game cash, and mud tires (see [section 11](#11-rolling-logs-mud-and-road-hazards-planned)).
 
-- **The podium is MONEY ONLY.** Three pedestals next to the board (1st
-  tallest centre in gold, 2nd and 3rd shorter in silver and bronze) with
-  the top-3 richest players' avatars on them. No podium for Hours Played,
-  Trees Chopped, or Most Donated.
-- **Board design (current, Dec 24 ~9:20pm — approved exact reference):** a wooden sign board — two thick log posts with rope coils top and bottom and silver bolts, a top log beam, a rounded wooden header plaque with a trophy icon + "Leaderboard" title + All Time / This Week / This Month pill tabs, a cream panel with top-10 rows (#, avatar, player name, Total Value; row 1 gold-highlighted with a crown), a bottom log beam, grey stones + grass tufts at the post bases. **NO X brace — the X-brace design (thumbnail look + Dec 24 wrap revision) is dead.** Reference: `Assets/reference/leaderboard/leaderboard-exact-reference.png`. The render must be verified against that image BEFORE committing; if it doesn't match exactly, re-run it. The podium is approved as-is and was not touched. Full spec: `Studio/LeaderboardBoard_SPEC.md`. (Earlier revisions — rev #1 log beams, rev #2 reference copies, rev #3 narrower/rounder, thumbnail X-brace — are superseded; do not rebuild them. And do NOT copy Lumber INC's in-game dark boards — that look was rejected.)
-- The leaderboard board is rebuilt to the new exact reference (Dec 24 ~9:47pm: 8.26 wide × 6.36 tall × 1.15 deep studs, 14,545 tris across 8 meshes, largest the rope at 8,408); the donation board is rebuilt to the same look (14,494 tris). The old X-brace numbers (board ~7.09 studs, 18,869 tris; donation board 18,947 tris) are dead. The podium is 11.10 studs, 4,012 tris. The leaderboard UI
-  itself lives in the Studio phase as a SurfaceGui on the board's front
-  face (top-10 rows per category, four tabs, gold/silver/bronze for ranks
-  1–3, the local player's own rank pinned at the bottom even outside the
-  top 10, auto-refresh while open).
-- Data: one OrderedDataStore per stat + one regular DataStore per
-  player's totals; write ordered stores every 5 minutes and on player
-  leave — never on every change; pcall-guard every DataStore call.
+## 8. Buildings, pallets and the cargo ship
 
-## 11. Studio phase (after models are done)
+### Buildings
 
-The Studio place is **"Lumber Game"** (Team Create), saved, never
-published. Play-tested Dec 23, 2026 — the Home Page UI showed up in-game.
+The buildings are modern and industrial: dark metal, concrete, clean timber and big glass.
 
-**Scripts to write (all fresh, from `Studio/DESIGN_NOTES.md`):** Config
-(GameName "TimberWorks", palette, text sizes — one source of truth),
-LoadingScreen, HUD, leaderboard server + client, chop system, saw
-system, tree respawn, sawmill machines, selling/pallets, pallet + ship
-cycle, price board, contracts, market events, storms, seasons, day/night,
-login streak, customization, photo/drone camera, minimap, log drag +
-harness, truck weight limits, player animations, cross-platform support
-(VR, PC, Mobile, PlayStation/Xbox).
+| Building | Purpose | Status |
+|---|---|---|
+| Dealership | Buy and spawn vehicles | Built |
+| Timberline Tools | Tool shop, run by John | Built |
+| The Whetstone | Axe shop | Built, needs to be slightly bigger |
+| Drawbar Trailers | Buy and spawn trailers | Built, needs to be much bigger |
+| Refinery | Turns logs into planks and stacks them on pallets | Built, needs to be much bigger |
+| Port | Dock, warehouse, crane and pallet drop area | Built |
+| Pallet building | Turns nails and planks into pallets | Not built |
+| Lamp shop | Sells both placeable lamps | Not built |
 
-**UI direction (approved, must match exactly):** every UI in the game
-uses the same look as the two approved screenshots
-(`Assets/reference/ui/home-ui-approved-light.png` and
-`home-ui-approved-dark.png`) — big rounded cards, soft light/dark themes,
-blue accent #3B82F6, clean geometric sans. Settings has a Dark/Light mode
-toggle that switches ALL UIs at once (default: Dark). **The Close button
-is RED.** Single source of truth: the `UITheme` ModuleScript holds the
-Light/Dark colour tables + a Changed event; UI scripts must NOT hard-code
-colours.
+### Refinery line (planned)
 
-**Known outstanding bug:** the repo's `Studio/UITheme.luau` still has a
-BindableEvent bug — `UITheme.Changed` is a BindableEvent, but HomeUI,
-PlayerHUD, and DrivingUI call `UITheme.Changed:Connect(...)`. The
-in-Studio copy was fixed Dec 23, 2026 (keep the BindableEvent internal,
-expose its `.Event` as Changed); the fixed copy must be pushed to the
-repo. Do not re-run the old UI patch — verify the fix is in the repo
-instead.
+Debarker, canter, resaw, sander, then palletizer. Each machine has three tiers. Upgrades are server-wide: faster machines, an automatic sorter and more planks per log.
 
-**Technical notes (from the original design):**
+### Pallets
 
-- Doors, hoods, tailgates: `Motor6D` or welded `Part` pivots inside the
-  vehicle `Model`; trigger with a `ProximityPrompt`; tween `C0`/`C1`
-  CFrame around the Blender-placed hinge origin. Set `CanCollide = false`
-  on doors while animating so players don't get clipped or flung.
-- Sawmill pipeline: each machine checks its input zone/conveyor for a
-  valid wood stage (`RawLog`, `DebarkedLog`, `Cant`, …), waits
-  `MachineSpeed` seconds (scalable by upgrades/worker level), then tweens
-  or spawns the next stage on the output conveyor. Use
-  `CollectionService` tags (e.g. `Tree`, `Log`, `SellablePallet`,
-  `DoorHinge`) to keep scripts decoupled.
-- Data persistence: save a single versioned player table — `Cash`,
-  `MillTier`, `UnlockedBiomes`, `MachineLevels` (Debarker, Canter,
-  Resaw, Sander, Forklift), `OwnedTools`, `OwnedVehicles`.
-- **Cross-platform:** VR, PC, Mobile, PlayStation/Xbox, with the right
-  controls on each.
-- **Player animations (Studio phase):** walking, entering a car,
-  pulling out the axe/saw, putting the axe back ON THE BACK and the saw
-  back ON THE WAIST when put away (a player carries both tools at once),
-  axe swing, sawing a felled log, pick up/lift,
-  drag/carry, push/roll, driving (hands on wheel), exit vehicle, sawmill
-  feed, swimming, sitting/resting, sprint + jump, celebration.
+Pallets are the shipping unit, and they replace crates. The model is **built**, with fork openings on all four sides and separate planks and straps, so the same model works as an empty pallet.
 
-## 12. Names — all TimberWorks originals
+### Cargo ship
 
-Every name must be different enough from Lumber INC that we can't get
-copyright struck — **no direct copies and no thin synonym swaps.** Check
-any new name against the Lumber INC catalog in
-`reference/vehicles-tools.md` first. Renames already made:
+The *Cedar Tide* and the port are **built** as models. The loading script is not written yet. How it will work:
 
-- Tool shop: HollowTree → **Timberline Tools**
-- Old Saw → Worn Saw → **Scrap Saw**; Circular Saw → Roundblade Saw →
-  **Ripsaw**; Polar Axe → Arctic Axe → **Frostbite Axe**
-- Longbed Pickup → **Ranch Pickup**; Crusher → **Timber Dozer**;
-  Snow Beast → **Yeti Hauler**; Timber Wolf → **Pup Pickup**;
-  Mauler → **Mammoth Hauler**; Mint Axe → **Glacier Axe**
-- "Pallet Factory" task chain → sawmill task chain
-- "Skidder / loader" is one machine, renamed **Skidder Loader**
+- The ship holds **30 pallets**.
+- Drop a pallet in the drop area and it moves to a free spot on the ship by itself.
+- Everyone who helped is paid equally for each pallet. Idle players get nothing.
+- A bar at the top of the screen shows how full the ship is.
+- When it is full, the ship leaves by itself and the players who helped get a bonus.
+- It stays away for **one day and night cycle**, then an empty ship arrives.
+- Players still on board when it leaves are teleported to the port.
 
-Every vehicle gets its own sheet row — no grouping two vehicles on one
-row. The tool shop, dealership, and refinery are TimberWorks names;
-gamepass/store pack names must be TimberWorks originals too (never copy
-Lumber INC's pack names).
+## 9. Props
 
-## 13. Repository layout
+**Built:**
+
+- **Tree Price Board:** a tall wooden board, 22.6 studs high, for the current price of every tree.
+- **Leaderboard, donation board and money podium.**
+- **Placeable Lamp and Short Placeable Lamp:** bought once each, placed anywhere to light a work area. 1.76 and 1.03 studs tall.
+- **Street lamp**, in a modern LED style.
+- **Power lines:** a standing pole with wires, and a felled one.
+- **Fence**, in 10-stud pieces that join up.
+- **Signpost**, with arrows that turn to point at each area.
+- **Billboard**, with a changeable ad face.
+
+Vehicles, their drivers and their cargo drive straight through fences and felled power lines. Players on foot are still blocked. This was tested with stand-in blocks.
+
+## 10. Map (planned)
+
+**Planned, not started.** The map is one big valley with the town in the middle. Hauls get harder and pay better the further out you go. This replaces the earlier two-island plan.
+
+| Area | What is there |
+|---|---|
+| Town | Dealership, tool shop, axe shop, trailer shop, lamp shop and wash station, close together with wide roads for trucks |
+| Starter forest | Small trees on flat ground next to town, so new players earn quickly |
+| Industrial area | Refinery and pallet building, on the road between town and the port |
+| River and port | The river runs from the mountains to the port. Float logs down it, wash your truck in it and load the cargo ship |
+| Swamp | Deep mud and valuable wood. Needs mud tires or a winch |
+| Mountains | Snow, steep switchback roads, rockslides and log chutes down to the valley |
+| Old forest | The giant trees, far away behind a weak bridge, so a crew has to plan the trip |
+| Secrets | An abandoned sawmill, caves with rare glowing trees, and a lookout tower or helicopter pad with a view of the whole map |
+
+The map also gets the leaderboards and podium, tunnels, waterfalls, billboards, signposts, power lines, the 5 Rainbow Tree spots, and a Tree Price Board that players pass on the way to the trees. Players do not get their own plots of land.
+
+Every tree type grows somewhere on the map, with several types in each area.
+
+A volcano or desert area may be added later.
+
+## 11. Rolling logs, mud and road hazards (planned)
+
+All of this is wanted in the game. **None of it has been started.** The suggested first steps are rolling logs, mud that slows heavy trucks, and the winch.
+
+### Rolling trees and logs
+
+- Once cut down, trees and logs can roll.
+- Logs gain speed downhill. Heavier ones roll slower but hit harder.
+- A rolling log can knock players over, smash fences and dent trucks.
+- Players can cut a wedge or place a chock to stop a log.
+- Log chutes roll logs down to the road on purpose.
+- Logs float, so a river can carry them down to the port.
+
+### Mud
+
+- Mud slows trucks and spins their wheels. Heavy loads sink deeper.
+- Rain spreads the mud and sun dries it out.
+- A stuck truck needs a winch, or a tow from a friend.
+- Mud tires are a vehicle upgrade.
+
+### Dirty vehicles
+
+- Trucks get visibly muddy.
+- The mud is **saved with the vehicle**. It is still there after a respawn or in another server.
+- Driving through a river washes it off. A wash station in town cleans it fully, and heavy rain rinses it off slowly.
+
+### Roads
+
+- Steep shortcuts that are risky with a full load, next to a longer safe road.
+- Weak wooden bridges with a weight limit.
+- Fallen trees and rockslides that block a road until someone clears them.
+- Rare giant trees deep in the forest that take a crew to cut and haul.
+
+## 12. Economy and progression (planned)
+
+All values are proposals to be tuned, except the rebirth steps, which are fixed.
+
+- **Changing prices:** tree prices move slightly every hour and are the same for everyone in the server.
+- **Market events:** a tree type surges or crashes for a while, and the server is told.
+- **Rebirths:** at $100k, $250k, $500k, $1M and $2.5M. Each one resets cash and vehicles and adds 10% earnings, up to 50%.
+- **Daily contracts:** Morning Shift (chop 5 trees, $400 + 100 XP), Full Load (deliver 3 pallets, $1,200 + 250 XP), Big Timber (chop 1 Redwood, $2,500 + 500 XP).
+- **Weekly contracts:** Lumber Baron (earn $25,000, $8,000 + 2,000 XP), Ship It (deliver 25 pallets, $6,000 + 1,500 XP), Master Logger (chop 100 trees, $5,000 + 1,500 XP).
+- **Rare contract:** Rainbow Hunter (chop the Rainbow Tree, $10,000 + 3,000 XP).
+- **Skills:** Cutting, Sawing, Haulers, Scouts and Dispatchers level up by doing the job, and each level gives a perk.
+- **Leaderboards:** Hours Played, Money, Trees Chopped and Most Donated. The podium shows the three richest players.
+- **Login streak and daily spin wheel.**
+- **Logging crews**, hidden treasure chests and quests from John.
+- **One-use items**, sold for in-game cash only: dynamite (about $500) and placeable lamps (about $250).
+- **Cash packs:** 10,000 for 99 Robux, 50,000 for 399, 150,000 for 999.
+- **Premium members:** 5 free dynamite a month. A monthly cash bonus and an exclusive truck paint are proposed.
+- **More gamepass ideas:** Golden Axe, 2x Cash, VIP Flatbed.
+- **Asset packs:** separate packs for general assets, vehicles and tools, on the Creator Marketplace and as downloads.
+
+**Not in this game:** a log inventory, player trading or an auction house, furniture crafting, fishing, truck races, photo contests, pets and emotes.
+
+## 13. World systems (planned)
+
+- **Day and night:** street lamps and vehicle lights matter after dark.
+- **Seasons:** trees change through the year, and winter makes some worth more.
+- **Storms:** the sky darkens, then a tornado knocks over trees in one area, leaving free logs. Players are not hurt. A struck tree can become a charred, glowing version worth more.
+- **Halloween trees:** Ghost Tree, Bonewood and Veinwood.
+- **Wind:** leaves and branches sway, and more so before a storm.
+- **Minimap:** shows area names. Each area stays grey until the player first visits it.
+- **Photo and drone camera.**
+- **Platforms:** PC, mobile, console and VR, each with fitting controls.
+
+## 14. UI
+
+**Built:**
+
+- **Loading screen:** a sawn log whose rings light up as the game loads, with tips.
+- **Home page:** Contracts, Skills, Badges, Settings and Redeem Code. Opens with M, or up on the D-pad.
+- **Paint screen:** opens with P next to your own truck.
+
+The Home page does not receive real skill, contract or badge progress yet, and Collect and Redeem do not work yet.
+
+**Still to build:** the in-game display, driving screen, tool shop, dealership, trailer shop, vehicle upgrades, store, leaderboard, map and notifications.
+
+**Style:** big rounded cards, dark and light themes (dark by default), blue accent `#3B82F6`, clean sans-serif text and a red Close button. All colours come from `UITheme.luau`, so scripts should never set their own.
+
+## 15. Animations and sound
+
+- **Tools:** all 18 are animated and playtested in Studio. The controls and full list are in the [animations report](ClaudeCode/results/animations-report.md).
+- **Vehicles (planned):** driving with hands on the wheel, getting in and out, and every opening or moving part.
+- **Player (planned):** lifting, dragging, pushing and rolling logs, feeding the refinery, swimming, sitting and celebrating.
+- **Sound (designed, not wired up):** sounds for vehicles, chopping, the sawmill, selling, UI, world and music are listed in [SOUND_DESIGN.md](Studio/SOUND_DESIGN.md).
+
+## 16. Ideas waiting for a go-ahead
+
+These have been asked for or suggested, but nobody has said to start and the details are not settled.
+
+- **Fuller weather and lighting:** real sun and shadows, clouds, rain, snow, overcast skies and storms, with occasional hurricanes and tornadoes that knock down many trees. This would extend the storms in section 13.
+- **Carrying limits:** players on foot can only lift smaller cut pieces. A vehicle with a claw can lift a whole felled tree onto a truck.
+- **Tipping trucks:** the back lifts so the logs slide out, with an animation and an on-screen button.
+- **Cover art:** Blender renders of the coolest vehicles for the game icon, thumbnails and the other gamepass covers.
+
+## 17. Open questions
+
+- Where do the nails for the pallet building come from?
+- How much does each pallet pay, and how big is the full-ship bonus?
+- Are "Drawbar Trailers" and "The Whetstone" the final shop names? What is the lamp shop called?
+
+## 18. Art and modelling rules
+
+### Look
+
+- Slightly low-poly with soft shapes and gentle facets, **not** hard low-poly.
+- Realistic proportions and muted, natural colours. Nothing cartoonish.
+- Buildings and vehicles are modern and industrial. Props use weathered wood, dark metal and rope.
+- Everything is to scale for a Roblox player.
+- Decorative logs and loads are cut from the game's own tree models.
+- Trunks get slightly thinner at each split point, with no visible ring, notch or band.
+- Compare every render with `Assets/reference/` before calling a model done.
+
+### Technical
+
+- 1 Blender unit = 1 Roblox stud.
+- **At most 20,000 triangles per mesh.** Trees aim for about 10,000 in total, and small repeated props for 2,500 or less.
+- One material per mesh. Most folders have their own `palette.png`, so upload the one that belongs to the model. All vehicles share one, all tools share one, and the buildings, port, ship and pallet share one.
+- Origins sit at the base centre. The cargo ship's origin is at the waterline. Grip positions for tools are in the tool reports.
+- Doors, hoods, wheels and other moving parts are separate meshes with their pivot on the hinge or axle.
+- Import a model as separate parts, never merged into one.
+- Buildings face the opposite way to vehicles and trailers, so turn vehicles 180 degrees when they spawn.
+
+### Files
+
+- Each model folder holds the `.blend`, the `.fbx`, its palette and one render in `previews/`.
+- A changed model replaces the original. No "v2" copies.
+
+### Names
+
+Every name must be original to TimberWorks. Check new vehicle, tool and shop names against `Assets/reference/vehicles-tools.md` and do not use the names listed there.
+
+## 19. Scripts and Studio
+
+| Script | Does | State |
+|---|---|---|
+| `Studio/Vehicles/` | Driving, upgrades, overloading, paint, saving | Working, see [its README](Studio/Vehicles/README.md) |
+| `Studio/ToolAnimations/` | Equip, holster and use animations | Working in Studio |
+| `Studio/DriveThrough.server.luau` | Vehicles pass through fences and felled power lines | Working with stand-ins |
+| `Studio/LoadingScreen`, `HomeUI`, `UIKit`, `UIContent`, `UITheme` | Loading screen and Home page | Working, not connected to game data |
+| `Studio/PlayerHUD`, `Studio/DrivingUI` | Old prototypes | To be replaced |
+
+**Things to know**
+
+- Vehicle stats, prices and paint colours are all in `Studio/Vehicles/VehicleConfig.luau`.
+- Keep the model names `Fence` and `PowerLineFelled` when importing, because the drive-through script looks for them.
+- The drive-through script recognises `Log` and `Crate` cargo, but not pallets yet.
+- The contracts, skills and badges in `UIContent.luau` still say "crates" and need to say "pallets".
+- The leaderboard script in Studio was crashing at start on 27 December because its settings are missing from `Config`.
+- The server decides everything that matters: cash, loads, purchases and damage. Never trust the client.
+
+Detailed plans are in [DESIGN_NOTES.md](Studio/DESIGN_NOTES.md) and [LeaderboardBoard_SPEC.md](Studio/LeaderboardBoard_SPEC.md). Where they differ from this file, such as the two-island map, this file is newer.
+
+## 20. Repository layout
 
 ```
-TimberWorks/
-├── README.md                     — this file
-├── Assets/
-│   ├── Trees/<Type>/             — one folder per tree type: base model,
-│   │                               variants, Winter version, Felled
-│   │                               version, felled-leaves batch,
-│   │                               previews/ (one render per model),
-│   │                               palette.png
-│   │                               (e.g. PineSmall/, Oak/, Birch/,
-│   │                               DeadSnag/, … RainbowTree/)
-│   ├── Trees/palette.png         — shared 32-colour palette (top level)
-│   ├── Props/<Model>/            — non-tree models: Pallet, Crate,
-│   │                               BiomeSignpost, Billboard,
-│   │                               TreePriceBoard, StreetLamp,
-│   │                               PlaceableLamp, LeaderboardBoard,
-│   │                               DonationBoard, Podium, buildings…
-│   └── reference/                — style + design references:
-│                                   tree-ingame.png (main style ref),
-│                                   trunk-detail.png, chop-flow images,
-│                                   vehicles/, tools/, signs/,
-│                                   leaderboard/, map/, ui/,
-│                                   vehicles-tools.md (Lumber INC
-│                                   name catalog)
-└── Studio/
-    ├── DESIGN_NOTES.md           — all Studio-phase system specs
-    ├── LeaderboardBoard_SPEC.md  — board + podium spec + revision history
-    └── *.luau                    — prototype UI scripts (scrapped
-                                    — remade in the Studio phase; see §9)
+Assets/
+  Trees/          17 tree types and the Rainbow Tree
+  Tools/          18 tools, with their animations
+  Vehicles/       vehicles, trailers and the cargo ship
+  Buildings/      shops, refinery and port
+  Props/          pallet, lamps, boards, signs, fence and power lines
+  GamepassLogos/  gamepass artwork
+  reference/      style and layout references
+Studio/
+  Vehicles/       driving, upgrades and paint
+  ToolAnimations/ tool animation scripts
+  *.luau          UI and world scripts
+  *.md            design notes, sound design and board spec
+ClaudeCode/
+  results/        build reports with sizes, pivots and moving parts
 ```
 
-## 14. Roadmap
-
-- [x] **Trees (done Dec 24, 2026):** all 17 types — base + 6 variants +
-  Winter + Felled + felled-leaves batches (157/157).
-- [x] **Leaderboards/boards (done Dec 24, 2026):** leaderboard board rebuilt to the new exact-reference design — wooden sign board, log posts + rope coils, trophy header plaque, cream top-10 panel; X-brace design dead; podium approved. Donation board done too.
-- [x] **Map props batch 1 (done Dec 24, 2026):** Pallet, Crate, Biome
-  Signpost, Billboard, Tree Price Board, Rainbow Tree; both lamps.
-- [x] **Buildings (done Dec 26, 2026):** Dealership, Timberline Tools, Refinery + Drawbar Trailers + Whetstone shack.
-- [x] **Tools (done Dec 26, 2026):** all 15 — Twig/Ironwood/Heavy/Frostbite/Arctic axes, Scrap Saw, Ripsaw, Timber Chainsaw, Dynamite + 6 extra wave-3 saws (Emberjaw, Grovekeeper, Stormtooth, Kerf Runner, Limb Shuttle, High Reach).
-- [ ] **Vehicles:** wave 1 done Dec 26, 2026 (Pup, Ranch, Flatbed Runner, Big Hauler, Mammoth Hauler + 6 trailer variants); waves 2–4 remain — pickups, flatbed + crane, forklift, skidder, crane truck, tree harvester, ATV, trailers, gamepass items, detailed interiors.
-- [ ] **Islands/terrain:** spawn island, tree island, long bridge, terrain,
-  roads, tunnels, waterfalls/rivers, spawn area, vehicle area. Map build is next.
-- [ ] **Studio phase:** Config, chop/saw systems, sawmill,
-  selling, ship cycle, price board, leaderboards, Home Page UI, respawn,
-  seasons, contracts, and every system in §7 and §11, plus sound design.
-- [ ] **Launch:** game icon + thumbnails (Blender renders), play-testing,
-  tuning, publish.
-
----
-
-*Last updated Dec 26, 2026. Status numbers are a snapshot — the
-[progress sheet](https://docs.google.com/spreadsheets/d/1zfxownzgDeIkkztmsnqzKwDPSC8aGUYaX0APtB4FTi4/edit)
-is the live source.*
+**Build reports** list exact sizes, pivots and opening angles:
+[vehicles 1](ClaudeCode/results/vehicles-wave-1-report.md),
+[2](ClaudeCode/results/vehicles-wave-2-report.md),
+[3](ClaudeCode/results/vehicles-wave-3-report.md) ·
+[tools 1](ClaudeCode/results/tools-wave-1-report.md),
+[2](ClaudeCode/results/tools-wave-2-report.md),
+[3](ClaudeCode/results/tools-wave-3-report.md),
+[4](ClaudeCode/results/tools-wave-4-report.md) ·
+[buildings](ClaudeCode/results/buildings-report.md) ·
+[port, ship and pallet](ClaudeCode/results/port-ship-pallet-report.md) ·
+[animations](ClaudeCode/results/animations-report.md)

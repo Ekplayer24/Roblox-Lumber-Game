@@ -1,5 +1,107 @@
 # TimberWorks Sound Design
 
+## How to use this file
+
+- **To listen:** open a link and press play on the store page. To swap a sound, write the new link in its row.
+- **Where the sounds come from:** every effect in this file is published by **ProSoundEffects**, and the music by **APMOfficial**. Neither is Roblox's own account. ProSoundEffects shows as a verified creator in the store. The publisher of every ID was checked on 30 December 2026.
+- **Copyright:** Roblox's [audio page](https://create.roblox.com/docs/audio/assets) says the store has free-to-use audio from professional partners. It does not name these two accounts. Use the sounds inside Roblox only, not in trailers or on other sites, unless the licence is checked first.
+- **New picks** are listed first. They were chosen from their store descriptions. Nobody has listened to them or tested them in Studio yet.
+- The sounds picked earlier (engines, horns, axes, sawmill, selling, buttons, storms, music) start at [Vehicles](#vehicles).
+
+## New picks to listen to (30 December 2026)
+
+"Loop" means the sound repeats while the thing is happening. Unless the note says it is already a loop, it may need trimming so the repeat is not noticeable.
+
+### Water
+
+| For | Listen | Length | Plays | Note |
+|---|---|---|---|---|
+| River flowing | [9119647236](https://create.roblox.com/store/asset/9119647236) | 27 s | Loop, louder up close | Small river |
+| River flowing, alternate | [9118187543](https://create.roblox.com/store/asset/9118187543) | 27 s | Loop | Stronger flow, recorded in a tunnel |
+| Waterfall, close | [9120552192](https://create.roblox.com/store/asset/9120552192) | 57 s | Loop | Heavy, constant |
+| Waterfall, far away | [9120551479](https://create.roblox.com/store/asset/9120551479) | 55 s | Loop | Giant waterfall in the distance |
+| Splash at the bottom of the falls | [9120550536](https://create.roblox.com/store/asset/9120550536) | 46 s | Loop, only near the bottom | Rushing and splashing, layered over the waterfall |
+| Water hitting the side of the car, slow | [9120582064](https://create.roblox.com/store/asset/9120582064) | 19 s | Loop in shallow water | Water lapping on a small boat hull |
+| Water hitting the side of the car, fast | [9120392589](https://create.roblox.com/store/asset/9120392589) | 12 s | Louder with speed | A real car driving through water; cut out one pass |
+| Car enters water or hits a puddle | [9117942473](https://create.roblox.com/store/asset/9117942473) | 2 s | Once | Big puddle splash |
+| Log falls in the river | [9116326286](https://create.roblox.com/store/asset/9116326286) | 4 s | Once | Logs thrown in water |
+| Player falls in | [9120585252](https://create.roblox.com/store/asset/9120585252) | 4 s | Once | |
+| Player wades | [9120609652](https://create.roblox.com/store/asset/9120609652) | 2 s | Each step | |
+| Player swims | [9125777598](https://create.roblox.com/store/asset/9125777598) | 12 s | Loop | |
+
+### Driving
+
+| For | Listen | Length | Plays | Note |
+|---|---|---|---|---|
+| Tires on dirt or gravel | [9126157079](https://create.roblox.com/store/asset/9126157079) | 21 s | Loop, follows speed | Has some engine noise in it |
+| Tires on snow | [9120077922](https://create.roblox.com/store/asset/9120077922) | 24 s | Loop, follows speed | A tire sliding and rolling in snow |
+| Tires on the steel bridge | [9112887000](https://create.roblox.com/store/asset/9112887000) | 27 s | Already a loop | Recorded on a drawbridge |
+| Mud splash | [9125703162](https://create.roblox.com/store/asset/9125703162) | 1 s | Once per splash | |
+| Skid | [9120399077](https://create.roblox.com/store/asset/9120399077) | 6 s | Hard braking | |
+| Suspension creak | [9120367738](https://create.roblox.com/store/asset/9120367738) | 20 s | Bumps with a heavy load | Really brakes squeaking; cut out one groan |
+| Air brake | [9113052763](https://create.roblox.com/store/asset/9113052763) | 1 s | Big trucks stop | |
+| Door | [9113204879](https://create.roblox.com/store/asset/9113204879) | 1 s | Open and close | |
+| Tailgate | [9113433423](https://create.roblox.com/store/asset/9113433423) | 2 s | Open and close | Weak match: something hitting a tailgate |
+| Trailer connects | [9116725218](https://create.roblox.com/store/asset/9116725218) | 2 s | Once | Metal latch |
+| Crash | [9120388875](https://create.roblox.com/store/asset/9120388875) | 1 s | Hits something hard | |
+| Smashing through a fence | [9120957469](https://create.roblox.com/store/asset/9120957469) | 4 s | Once | Breaking wood |
+| Wipers | [9112906346](https://create.roblox.com/store/asset/9112906346) | 28 s | Loop in rain | Has rain in it |
+| Wash station | [9113726052](https://create.roblox.com/store/asset/9113726052) | 20 s | While washing | High-pressure hose |
+| Paint | [9119522706](https://create.roblox.com/store/asset/9119522706) | 3 s | Paint applied | Spray can |
+
+### Bridges, cranes and machines
+
+| For | Listen | Length | Plays | Note |
+|---|---|---|---|---|
+| Plank bridge creaks | [9126282474](https://create.roblox.com/store/asset/9126282474) | 6 s | Truck on the bridge | Louder with weight |
+| Bridge board cracks | [9120965080](https://create.roblox.com/store/asset/9120965080) | 1 s | Truck too heavy | |
+| Crane, log claw and winch | [9114852843](https://create.roblox.com/store/asset/9114852843) | 6 s | While moving | Hydraulic lift; same sound at different pitches |
+| Crane chain | [9113763820](https://create.roblox.com/store/asset/9113763820) | 3 s | Hook swings | |
+| Forklift forks | [9114526729](https://create.roblox.com/store/asset/9114526729) | 2 s | Up and down | A real forklift |
+
+### Logs, planks and tools
+
+| For | Listen | Length | Plays | Note |
+|---|---|---|---|---|
+| Log picked up | [9120880314](https://create.roblox.com/store/asset/9120880314) | 1 s | Once | |
+| Log hits dirt | [9120871244](https://create.roblox.com/store/asset/9120871244) | 1 s | Once | |
+| Log hits a log or hard ground | [9120871246](https://create.roblox.com/store/asset/9120871246) | 2 s | Once | |
+| Log lands in a truck bed | [9120387869](https://create.roblox.com/store/asset/9120387869) | 1 s | Once | Car panel hit |
+| Log rolls | [9117897981](https://create.roblox.com/store/asset/9117897981) | 27 s | Loop, follows speed | Weak match: a tree rolling through leaves |
+| Planks stacked | [9120857129](https://create.roblox.com/store/asset/9120857129) | 1 s | Once | |
+| Pallet nailed together | [9114757024](https://create.roblox.com/store/asset/9114757024) | 4 s | Pallet building | |
+| Chainsaw start | [9125435827](https://create.roblox.com/store/asset/9125435827) | 1 s | Equip | |
+| Chainsaw running | [9113764732](https://create.roblox.com/store/asset/9113764732) | 44 s | Loop | Starts and stops in the clip; loop the middle |
+| Powered saws | [9114021085](https://create.roblox.com/store/asset/9114021085) | 48 s | Loop | Electric saw cutting wood |
+| Dynamite fuse | [9119380593](https://create.roblox.com/store/asset/9119380593) | 19 s | Until it blows | Sparkler |
+| Dynamite explosion | [9114224675](https://create.roblox.com/store/asset/9114224675) | 13 s | Once | Rock and debris |
+
+### World and rewards
+
+| For | Listen | Length | Plays | Note |
+|---|---|---|---|---|
+| Wind in the trees | [9116258071](https://create.roblox.com/store/asset/9116258071) | 76 s | Loop | |
+| Mountain wind | [9113286969](https://create.roblox.com/store/asset/9113286969) | 37 s | Loop | Low howl |
+| Night | [9112764891](https://create.roblox.com/store/asset/9112764891) | 63 s | Already a loop | Crickets |
+| Swamp | [9112786110](https://create.roblox.com/store/asset/9112786110) | 58 s | Already a loop | Frogs and insects |
+| Cave | [9126190654](https://create.roblox.com/store/asset/9126190654) | 8 s | Loop | Echoing drips |
+| Rockslide | [9118657619](https://create.roblox.com/store/asset/9118657619) | 4 s | Once | |
+| Port seagulls | [9112870701](https://create.roblox.com/store/asset/9112870701) | 42 s | Already a loop | |
+| Ship engine | [9117340096](https://create.roblox.com/store/asset/9117340096) | 77 s | Loop | Ship idling at a pier |
+| Street lamp hum | [9112823813](https://create.roblox.com/store/asset/9112823813) | 49 s | Already a loop, very quiet | |
+| Rainbow Tree | [9116420454](https://create.roblox.com/store/asset/9116420454) | 7 s | Loop nearby | Magic shimmer |
+| Skill level up | [9116422213](https://create.roblox.com/store/asset/9116422213) | 2 s | Once | |
+
+### Nothing good found: record or generate
+
+| For | Best way |
+|---|---|
+| Tires on a paved road | Generate: soft, steady road noise |
+| Driving and spinning wheels in thick mud | Record: squish wet mud or soaked cloth by hand |
+| Reverse beeper | Generate: a plain beep |
+| Tornado | Generate: a deep wind roar, layered with the mountain wind |
+| Footsteps on grass, dirt, wood and snow | Use Roblox's default footsteps for now, or record them |
+
 ## Vehicles
 
 Audio status: Verified means the sound loads in Studio and produces output in a playtest. The final listen check happens in Studio under SoundService > TimberWorks_Listen.
