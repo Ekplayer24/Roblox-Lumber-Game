@@ -54,7 +54,7 @@ Fell trees, load the logs onto your truck, turn them into planks at the refinery
 | Trailers | All 6 |
 | Buildings | Dealership, tool shop, axe shop, trailer shop, refinery and port |
 | Shipping | Cargo ship and pallet models |
-| Props | Boards, podium, lamps, power lines, fence, signpost and billboard |
+| Props | Boards, podium, lamps, power lines, fence, plank bridge, biome signpost and billboard |
 | Vehicle scripts | Driving, engine and suspension upgrades, overloading, paint and saving |
 | Paint gamepass | Connected, with a full colour picker and a logo |
 | UI | Loading screen, Home page and paint screen |
@@ -92,6 +92,10 @@ Fell trees, load the logs onto your truck, turn them into planks at the refinery
 - [ ] Straighten the crooked log pile
 - [ ] Build the pallet building and the lamp shop
 
+**Props**
+
+- [ ] Make the plank bridge simpler. It looks a bit too realistic next to everything else
+
 **Shipping and UI**
 
 - [ ] Script the ship: loading, pay, departure and return
@@ -100,19 +104,22 @@ Fell trees, load the logs onto your truck, turn them into planks at the refinery
 
 ### Not started
 
-- The map
+- The map, and the models it needs first: steel bridge, river crane, cave, lookout towers and rocks
+- The tutorial. A plan is written
 - The main gameplay: chopping, sawing, dragging logs, the refinery, selling and tree respawn
 - Everything marked **Planned** below
 
 ## 2. How the game plays
 
-1. **Chop.** Fell a standing tree with an axe. The tree has a health bar, such as "Oak 9/15".
+1. **Chop.** Fell a standing tree with an axe. The tree has a health bar, such as "Oak 30/52".
 2. **Cut.** Saw the felled tree into shorter logs along the marked cut lines.
 3. **Haul.** Drag logs with the mouse into a truck bed or trailer and drive to the refinery.
 4. **Mill.** Logs go into the refinery and come out as planks of that tree type.
 5. **Build pallets.** Nails and planks go to the pallet building, which makes empty pallets. The pallets go to the refinery, which stacks the finished planks on them.
 6. **Ship.** Forklifts, or trucks that carry pallets, bring the loaded pallets to the port and the cargo ship.
 7. **Earn and grow.** Spend cash on tools, vehicles, trailers and upgrades to reach better trees.
+
+**Tutorial (planned):** a guided first run through these steps. The plan is written and building has not started.
 
 **Rules that shape everything else**
 
@@ -132,28 +139,30 @@ Fell trees, load the logs onto your truck, turn them into planks at the refinery
 
 **Built:** all 17 types. Each has a base model, shape variants, a snowy winter version, a felled version and a batch of loose leaves.
 
-| # | Tree | Price* | Hits* | Log weight* | Look |
+| # | Tree | Price* | Health* | Log weight* | Look |
 |---|---|---|---|---|---|
-| 1 | Pine (small) | $120 | 8 | 40 | Small dark green conifer |
-| 2 | Oak | $145 | 12 | 60 | Brown trunk, round green canopy |
-| 3 | Birch | $193 | 22 | 70 | White bark with black stripes |
-| 4 | Dead Snag | $90 | 6 | 50 | Bare dead trunk, no leaves |
-| 5 | Pine (medium) | $200 | 15 | 80 | Medium conifer |
-| 6 | Cedar | $260 | 30 | 100 | Tall straight trunk, blue-green |
-| 7 | Sakura | $286 | 38 | 110 | Pink blossom |
-| 8 | Ash | $352 | 45 | 130 | Tall trunk, grey-green leaves |
-| 9 | Shumard Oak | $237 | 23 | 90 | Darker oak, big canopy |
-| 10 | Pine (large) | $320 | 25 | 120 | Large conifer |
-| 11 | Amur Cork | $370 | 49 | 140 | Corky bark, sparse leaves |
-| 12 | Osakazuki | $429 | 65 | 160 | Red and orange maple leaves |
-| 13 | Hardwood | $440 | 68 | 170 | Thick dark trunk, dense canopy |
-| 14 | Jacaranda | $578 | 42 | 200 | Purple flowers |
-| 15 | Redwood | $1,500 | 150 | 300 | Giant reddish trunk |
-| 16 | Golden | $1,999 | 240 | 350 | Gold trunk and leaves |
-| 17 | Overwood | $3,300 | 455 | 500 | Huge dark endgame tree |
+| 1 | Pine (small) | $50 | 16 | 40 | Small dark green conifer |
+| 2 | Oak | $170 | 52 | 60 | Brown trunk, round green canopy |
+| 3 | Birch | $340 | 96 | 70 | White bark with black stripes |
+| 4 | Dead Snag | $75 | 24 | 50 | Bare dead trunk, no leaves |
+| 5 | Pine (medium) | $115 | 36 | 80 | Medium conifer |
+| 6 | Cedar | $510 | 140 | 100 | Tall straight trunk, blue-green |
+| 7 | Sakura | $620 | 168 | 110 | Pink blossom |
+| 8 | Ash | $430 | 120 | 130 | Tall trunk, grey-green leaves |
+| 9 | Shumard Oak | $275 | 80 | 90 | Darker oak, big canopy |
+| 10 | Pine (large) | $215 | 64 | 120 | Large conifer |
+| 11 | Amur Cork | $1,050 | 264 | 140 | Corky bark, sparse leaves |
+| 12 | Osakazuki | $750 | 200 | 160 | Red and orange maple leaves |
+| 13 | Hardwood | $1,250 | 304 | 170 | Thick dark trunk, dense canopy |
+| 14 | Jacaranda | $900 | 232 | 200 | Purple flowers |
+| 15 | Redwood | $2,400 | 560 | 300 | Giant reddish trunk |
+| 16 | Golden | $4,200 | 920 | 350 | Gold trunk and leaves |
+| 17 | Nightcrown | $7,500 | 1,200 | 500 | Huge dark endgame tree |
 
-\* Placeholders, to be tuned before release. Weight is per log piece.
+\* Starting values, to be tuned before release. Weight is per log piece.
 
+- **Health:** each axe hit takes off the axe's attack (see [Tools](#4-tools)). A small pine takes 8 swings with the Twig Axe. Harder trees pay more for each point of health.
+- **Name change:** Nightcrown was called Overwood. The model files and older map pictures still use the old name.
 - **Shapes:** Standard, Small, Tall, Curved, Wide and Sparse. Dead Snag has Standard, Short, Tall, Leaning, Broken Top, Forked and Burnt instead.
 - **Rainbow Tree (model built):** a rare glowing tree that changes colour. It has a 1 in 10,000 chance to appear in one of 5 set areas, only one at a time. It pays a fixed $500,000 and gives the "Chase the Rainbow" badge.
 
@@ -168,84 +177,88 @@ Fell trees, load the logs onto your truck, turn them into planks at the refinery
 
 **Built:** all 18 models and their animations. Axes and the chainsaw are carried on the back, saws on the waist and dynamite on the belt.
 
-| Tool | Kind | Notes |
-|---|---|---|
-| Twig Axe | Axe | Free starter axe. The model in Studio is named "Test Axe" |
-| Ironwood Axe | Axe | Mid tier |
-| Heavy Axe | Axe | High tier, slow overhead slam |
-| Frostbite Axe | Axe | Premium, ice |
-| Arctic Axe | Axe | Premium, double-headed |
-| Ridgeline Axe | Axe | Axe blade in front, digging blade behind |
-| Scrap Saw | Hand saw | Starter saw |
-| Ripsaw | Hand saw | High tier |
-| Old Growth Crosscut | Hand saw | Long two-handled saw |
-| Emberjaw Saw | Enchanted saw | Fire |
-| Grovekeeper Saw | Enchanted saw | Forest |
-| Stormtooth Saw | Enchanted saw | Storm |
-| Kerf Runner | Powered saw | Spinning round blade |
-| Limb Shuttle | Powered saw | Back-and-forth blade |
-| High Reach Saw | Powered saw | Chainsaw on a pole |
-| Riverbend Band Saw | Powered saw | Looped blade |
-| Timber Chainsaw | Chainsaw | High tier or gamepass |
-| Dynamite | One use | Tap to place, hold to throw. The explosion is planned |
+| Tool | Kind | Attack* | Notes |
+|---|---|---|---|
+| Twig Axe | Axe | 2 | Free starter axe. The model in Studio is named "Test Axe" |
+| Ironwood Axe | Axe | 6 | Mid tier |
+| Hammerfall Axe | Axe | 20 | Best axe for cash, slow overhead slam. The model files still say "Heavy Axe" |
+| Frostbite Axe | Axe | 50 | The best axe, sold for Robux. Ice |
+| Arctic Axe | Axe | 35 | Sold for Robux. Double-headed |
+| Ridgeline Axe | Axe | 12 | Axe blade in front, digging blade behind |
+| Scrap Saw | Hand saw | | Starter saw |
+| Ripsaw | Hand saw | | High tier |
+| Old Growth Crosscut | Hand saw | | Long two-handled saw |
+| Emberjaw Saw | Enchanted saw | | Fire |
+| Grovekeeper Saw | Enchanted saw | | Forest |
+| Stormtooth Saw | Enchanted saw | | Storm |
+| Kerf Runner | Powered saw | | Spinning round blade |
+| Limb Shuttle | Powered saw | | Back-and-forth blade |
+| High Reach Saw | Powered saw | | Chainsaw on a pole |
+| Riverbend Band Saw | Powered saw | | Looped blade |
+| Timber Chainsaw | Chainsaw | | High tier or gamepass |
+| Dynamite | One use | | Tap to place, hold to throw. The explosion is planned |
+
+\* Starting values. Attack is the health one hit takes off a tree. Saws have no attack, because they only cut what is on the ground.
+
+**Flashlight (model built):** every player gets one at the start of the game. It still needs importing and animations.
 
 **Planned:** a splitting maul, and a cant hook for rolling loose logs by hand.
 
 ## 5. Vehicles
 
-**Built: 23 of 31.** Every vehicle beats the others in its category at either speed or capacity.
+**Built: 23 of 31.** Every vehicle beats the others in its category at either speed or capacity. Prices are in-game cash and are starting values. They are not in the scripts yet.
 
 ### Pickups and haulers
 
 Speed and load are the starting numbers in `VehicleConfig.luau`. "Logs shown" is the number of logs on the preview model.
 
-| Vehicle | Category | Best at | Top speed | Max load | Logs shown | Hitch |
-|---|---|---|---|---|---|---|
-| Pup Pickup (starter) | Pickup | Speed | 90 | 300 | 5 | Ball |
-| Ranch Pickup | Pickup | Capacity | 70 | 500 | 14 | Ball |
-| Big Hauler | Medium hauler | Speed | 76 | 600 | 21 | Mid |
-| Crew Hauler (5 seats) | Medium hauler | Speed | 82 | 520 | 12 | Mid |
-| Desert Hauler | Medium hauler | Speed | 88 | 480 | 12 | Mid |
-| Flatbed Runner | Medium hauler | Capacity | 60 | 900 | 2 pallets | Mid |
-| Mule Truck | Medium hauler | Capacity | 62 | 860 | 18 | Mid |
-| Off-Road Hauler (6x6) | Medium hauler | Capacity | 56 | 1,050 | 27 | Mid |
-| Shadow Hauler | Biggest hauler | Speed | 70 | 850 | 18 | Fifth wheel |
-| Mammoth Hauler | Biggest hauler | Capacity | 55 | 1,200 | 33 | Fifth wheel |
-| Yeti Hauler (8x8) | Biggest hauler | Capacity | 50 | 1,500 | 33 | Fifth wheel |
+| Vehicle | Price | Category | Best at | Top speed | Max load | Logs shown | Hitch |
+|---|---|---|---|---|---|---|---|
+| Pup Pickup (starter) | Free | Pickup | Speed | 90 | 300 | 5 | Ball |
+| Ranch Pickup | $9,000 | Pickup | Capacity | 70 | 500 | 14 | Ball |
+| Big Hauler | $90,000 | Medium hauler | Speed | 76 | 600 | 21 | Mid |
+| Crew Hauler (5 seats) | $30,000 | Medium hauler | Speed | 82 | 520 | 12 | Mid |
+| Desert Hauler | $70,000 | Medium hauler | Speed | 88 | 480 | 12 | Mid |
+| Flatbed Runner | $160,000 | Medium hauler | Capacity | 60 | 900 | 2 pallets | Mid |
+| Mule Truck | $140,000 | Medium hauler | Capacity | 62 | 860 | 18 | Mid |
+| Off-Road Hauler (6x6) | $250,000 | Medium hauler | Capacity | 56 | 1,050 | 27 | Mid |
+| Shadow Hauler | $400,000 | Biggest hauler | Speed | 70 | 850 | 18 | Fifth wheel |
+| Mammoth Hauler | $550,000 | Biggest hauler | Capacity | 55 | 1,200 | 33 | Fifth wheel |
+| Yeti Hauler (8x8) | $850,000 | Biggest hauler | Capacity | 50 | 1,500 | 33 | Fifth wheel |
 
 Speed is in studs per second. 90 is about 56 mph.
 
 ### Scouts
 
-| Vehicle | Seats | Space | Hitch today |
-|---|---|---|---|
-| Swamp Runner | 4 | Log bed, 5 logs | Ball |
-| Ridge Runner | 4 | Boot, 2 logs or more | None, ball hitch to be added |
-| Iron Mule | 4 | Boot, 5 logs | None, ball hitch to be added |
-| Dune Buggy | 2 | Front trunk, 1 log | None, ball hitch to be added |
-| Trail Rider ATV | 1 plus a passenger | Racks only | None |
+| Vehicle | Price | Seats | Space | Hitch today |
+|---|---|---|---|---|
+| Swamp Runner | $40,000 | 4 | Log bed, 5 logs | Ball |
+| Ridge Runner | $24,000 | 4 | Boot, 2 logs or more | None, ball hitch to be added |
+| Iron Mule | $32,000 | 4 | Boot, 5 logs | None, ball hitch to be added |
+| Dune Buggy | $10,000 | 2 | Front trunk, 1 log | None, ball hitch to be added |
+| Trail Rider ATV | $6,000 | 1 plus a passenger | Racks only | None |
 
 ### Work machines
 
-| Vehicle | Job | Status |
-|---|---|---|
-| Bantam Forklift | Carries 1 pallet | Built |
-| Twinfork | Carries 2 pallets | Built |
-| Trifork | Carries 3 pallets, the fastest and strongest forklift | Built |
-| Boom Stacker | Small, fast log stacker, 1 to 2 logs | Built |
-| Twin-Arm Loader | Stacker, 3 logs, loads other players' trucks | Built |
-| Grapple Loader | Crane arm with a log claw | Built |
-| Ripsaw Rover | Big circular saw on wheels | Built |
-| Terra Grappler | Larger grapple machine | Not built |
-| Giant Stacker | Largest stacker | Not built |
-| Timber Dozer | Forest machine | Not built |
-| Skidder Loader | Drags logs out of the forest | Not built |
-| Tree Harvester | Cuts trees from the vehicle | Not built |
-| Crane Truck | Lifts trees and logs onto trucks | Not built |
+| Vehicle | Price | Job | Status |
+|---|---|---|---|
+| Bantam Forklift | Free | Carries 1 pallet. Every new player has one, so they can move pallets from the start | Built |
+| Twinfork | $70,000 | Carries 2 pallets | Built |
+| Trifork | $200,000 | Carries 3 pallets, the fastest and strongest forklift | Built |
+| Boom Stacker | $35,000 | Small, fast log stacker, 1 to 2 logs | Built |
+| Twin-Arm Loader | $150,000 | Stacker, 3 logs, loads other players' trucks | Built |
+| Grapple Loader | $110,000 | Crane arm with a log claw | Built |
+| Ripsaw Rover | $280,000 | Big circular saw on wheels | Built |
+| Terra Grappler | $450,000 | Larger grapple machine | Not built |
+| Giant Stacker | $500,000 | Largest stacker | Not built |
+| Timber Dozer | $220,000 | Forest machine | Not built |
+| Skidder Loader | $180,000 | Drags logs out of the forest | Not built |
+| Tree Harvester | $650,000 | Cuts trees from the vehicle | Not built |
+| Crane Truck | $375,000 | Lifts trees and logs onto trucks | Not built |
 
 ### Helicopters
 
-Skyhawk and Phoenix Heli are **not built** yet. They will lift whole felled trees with a winch, rope and grabber.
+Skyhawk ($1,200,000) and Phoenix Heli (999 Robux) are **not built** yet. They will lift whole felled trees with a winch, rope and grabber.
 
 ### What every vehicle needs
 
@@ -261,18 +274,19 @@ Skyhawk and Phoenix Heli are **not built** yet. They will lift whole felled tree
 
 **Built:** all six. Each trailer kind has its own hitch, so only the right class of vehicle can pull it.
 
-| Trailer | Logs | Hitch | Pulled by |
-|---|---|---|---|
-| Short Trailer | 4 | Ball | Pickups and scouts |
-| Big Short Trailer | 5 | Ball | Pickups and scouts |
-| Long Trailer | 7 | Mid | Medium haulers |
-| Big Long Trailer | 8 | Mid | Medium haulers |
-| Log Trailer (side arms) | 10 | Fifth wheel | Biggest haulers |
-| Big Log Trailer (side arms) | 12 | Fifth wheel | Biggest haulers |
+| Trailer | Price | Logs | Hitch | Pulled by |
+|---|---|---|---|---|
+| Short Trailer | $8,000 | 4 | Ball | Pickups and scouts |
+| Big Short Trailer | $13,000 | 5 | Ball | Pickups and scouts |
+| Long Trailer | $50,000 | 7 | Mid | Medium haulers |
+| Big Long Trailer | $80,000 | 8 | Mid | Medium haulers |
+| Log Trailer (side arms) | $200,000 | 10 | Fifth wheel | Biggest haulers |
+| Big Log Trailer (side arms) | $320,000 | 12 | Fifth wheel | Biggest haulers |
 
 - The beams on the log trailers stand taller than the load, so players can stack higher.
 - Redwood logs are too long for the Short Trailer.
 - Connecting trailers in the game is still to be scripted.
+- **Trailer chaining (planned):** the biggest haulers can pull 2 trailers, or 3 with the top engine. Each extra trailer makes the truck slower and harder to turn. The log trailers still need a rear hitch for this.
 
 ## 7. Loads, upgrades and paint
 
@@ -290,11 +304,11 @@ Skyhawk and Phoenix Heli are **not built** yet. They will lift whole felled tree
 
 | Level | Base price | Engine: speed / acceleration | Suspension: capacity |
 |---|---|---|---|
-| 1 | $1,500 | +7% / +10% | +13% |
-| 2 | $3,500 | +14% / +20% | +26% |
-| 3 | $7,500 | +20% / +30% | +40% |
+| 1 | $5,000 | +7% / +10% | +13% |
+| 2 | $12,000 | +14% / +20% | +26% |
+| 3 | $25,000 | +20% / +30% | +40% |
 
-Prices are multiplied for bigger vehicles. Upgrades never erase a category's roles: a fully upgraded capacity truck stays slower than a stock speed truck. The upgrade screen is not built yet.
+`VehicleConfig.luau` still has the old prices of $1,500, $3,500 and $7,500. Prices are multiplied for bigger vehicles. Upgrades never erase a category's roles: a fully upgraded capacity truck stays slower than a stock speed truck. The upgrade screen is not built yet.
 
 **Paint** needs the Custom Paint Job gamepass (ID `2133594213`, 300 Robux). Players can use 12 quick picks, a full colour picker or a colour code. Buying the pass, and playing without it, still need a test.
 
@@ -347,7 +361,8 @@ The *Cedar Tide* and the port are **built** as models. The loading script is not
 - **Street lamp**, in a modern LED style.
 - **Power lines:** a standing pole with wires, and a felled one.
 - **Fence**, in 10-stud pieces that join up.
-- **Signpost**, with arrows that turn to point at each area.
+- **Biome signpost**, with arrows that turn to point at each biome.
+- **Plank bridge**, in golden wood, for the smaller streams. To be simplified later.
 - **Billboard**, with a changeable ad face.
 
 Vehicles, their drivers and their cargo drive straight through fences and felled power lines. Players on foot are still blocked. This was tested with stand-in blocks.
@@ -356,22 +371,56 @@ Vehicles, their drivers and their cargo drive straight through fences and felled
 
 **Planned, not started.** The map is one big valley with the town in the middle. Hauls get harder and pay better the further out you go. This replaces the earlier two-island plan.
 
-| Area | What is there |
-|---|---|
-| Town | Dealership, tool shop, axe shop, trailer shop, lamp shop and wash station, close together with wide roads for trucks |
-| Starter forest | Small trees on flat ground next to town, so new players earn quickly |
-| Industrial area | Refinery and pallet building, on the road between town and the port |
-| River and port | The river runs from the mountains to the port. Float logs down it, wash your truck in it and load the cargo ship |
-| Swamp | Deep mud and valuable wood. Needs mud tires or a winch |
-| Mountains | Snow, steep switchback roads, rockslides and log chutes down to the valley |
-| Old forest | The giant trees, far away behind a weak bridge, so a crew has to plan the trip |
-| Secrets | An abandoned sawmill, caves with rare glowing trees, and a lookout tower or helicopter pad with a view of the whole map |
+| Area | What is there | Trees |
+|---|---|---|
+| Town | Dealership, tool shop, axe shop, trailer shop, lamp shop and wash station, on a main street with wide roads and light posts. Vehicles and helicopters spawn at the dealership, which has a helipad on its roof | |
+| Needlewood Forest | Flat ground right next to town, so new players earn quickly | Pine small, medium and large |
+| Acorn Woods | Next to Needlewood Forest, where the small side river ends in a pond | Oak, Shumard Oak |
+| Silverwood | Across the river from town, below the lookout tower | Birch, Ash |
+| Blossom Grove | Across the river from the industrial area, by the coast | Sakura, Osakazuki, Jacaranda |
+| Ironwood Forest | The swamp. Deep mud and valuable wood. Needs mud tires or a winch | Hardwood, Amur Cork |
+| Misty Highlands | The mountains. Snow, steep switchback roads, rockslides and log chutes down to the valley | Cedar, Redwood |
+| Eldwood | The old forest with the giant trees, far away across the river, so a crew has to plan the trip | Golden, Nightcrown, Dead Snag |
+| Industrial area | Refinery and pallet building, on the road between town and the port | |
+| River and port | The river starts in the snow and runs to the port, not too far from town. Float logs down it, wash your truck in it and load the cargo ship | |
+| Glowing cave | Fills the area west of the mountains, big enough to drive a truck through, with rare glowing trees | |
+| Secrets | An abandoned sawmill and other hidden spots | |
 
 The map also gets the leaderboards and podium, tunnels, waterfalls, billboards, signposts, power lines, the 5 Rainbow Tree spots, and a Tree Price Board that players pass on the way to the trees. Players do not get their own plots of land.
 
-Every tree type grows somewhere on the map, with several types in each area.
+The latest rough picture of the map is [rough-map-v2-summer.png](Assets/reference/map/rough-map-v2-summer.png).
 
-A volcano or desert area may be added later.
+### Terrain and size
+
+- Slightly bigger than the rough map, with open space left for future updates.
+- The edge of the map is not a square and does not end suddenly.
+- Clear water, rocks on the hills and along the river, and proper lighting and shadows.
+- Leaves change with the seasons, and winter covers the map in snow.
+
+### Roads
+
+- Gentle curves on mostly normal road, with short rocky, sandy or muddy stretches now and then.
+- Some sections are wide and some barely fit the largest vehicle.
+- No sharp kinks. Every hill can be driven with the largest loaded truck.
+- Paved, concrete and dirt surfaces blend smoothly where they meet.
+
+### River and bridges
+
+- **Steel bridge** over the main river. Fixed rope nets on both sides catch floating logs. Trucks can drive down beside the nets, and a small crane lifts one whole felled tree at a time into a truck.
+- When a tree hits a net, the net ripples and the tree bounces very slightly.
+- **Plank bridges** over the small side river and other small water. They have a weight limit, and logs float through underneath.
+- All bridges are flat, with lights.
+- **Shallow crossings** let vehicles drive through the river, which washes off mud. Logs float over them without getting stuck.
+- The side river is narrow, with room for about two logs side by side.
+- At a waterfall, a log falls, splashes, dips under and comes back up. Water and mud both splash.
+
+### Decoration and people
+
+- About three lookout towers, plus other small things to find.
+- A few signs around the map, and light posts in town.
+- NPCs in the shops and other buildings.
+
+A volcano or desert biome may be added later.
 
 ## 11. Rolling logs, mud and road hazards (planned)
 
@@ -384,7 +433,7 @@ All of this is wanted in the game. **None of it has been started.** The suggeste
 - A rolling log can knock players over, smash fences and dent trucks.
 - Players can cut a wedge or place a chock to stop a log.
 - Log chutes roll logs down to the road on purpose.
-- Logs float, so a river can carry them down to the port.
+- Logs float, so the river carries them down to the nets at the steel bridge, where trucks pick them up.
 
 ### Mud
 
@@ -402,7 +451,7 @@ All of this is wanted in the game. **None of it has been started.** The suggeste
 ### Roads
 
 - Steep shortcuts that are risky with a full load, next to a longer safe road.
-- Weak wooden bridges with a weight limit.
+- Weak plank bridges with a weight limit.
 - Fallen trees and rockslides that block a road until someone clears them.
 - Rare giant trees deep in the forest that take a crew to cut and haul.
 
@@ -431,11 +480,11 @@ All values are proposals to be tuned, except the rebirth steps, which are fixed.
 ## 13. World systems (planned)
 
 - **Day and night:** street lamps and vehicle lights matter after dark.
-- **Seasons:** trees change through the year, and winter makes some worth more.
-- **Storms:** the sky darkens, then a tornado knocks over trees in one area, leaving free logs. Players are not hurt. A struck tree can become a charred, glowing version worth more.
-- **Halloween trees:** Ghost Tree, Bonewood and Veinwood.
+- **Seasons:** spring, summer, fall and winter. Trees change through the year, and winter makes some worth more.
+- **Hurricanes and tornadoes:** the sky darkens, then the storm fells a lot of trees in one area. Players saw them into smaller pieces, or haul off a whole giant tree. Players are not hurt. A struck tree can become a charred, glowing version worth more.
+- **Halloween trees:** Palewhisper, Marrowbark and Redthread.
 - **Wind:** leaves and branches sway, and more so before a storm.
-- **Minimap:** shows area names. Each area stays grey until the player first visits it.
+- **Minimap:** shows biome names. Each biome stays grey until the player first visits it.
 - **Photo and drone camera.**
 - **Platforms:** PC, mobile, console and VR, each with fitting controls.
 
@@ -449,6 +498,8 @@ All values are proposals to be tuned, except the rebirth steps, which are fixed.
 
 The Home page does not receive real skill, contract or badge progress yet, and Collect and Redeem do not work yet.
 
+**Planned for driving:** round roll and pitch gauges that show how far the vehicle tilts, and a thin compass bar.
+
 **Still to build:** the in-game display, driving screen, tool shop, dealership, trailer shop, vehicle upgrades, store, leaderboard, map and notifications.
 
 **Style:** big rounded cards, dark and light themes (dark by default), blue accent `#3B82F6`, clean sans-serif text and a red Close button. All colours come from `UITheme.luau`, so scripts should never set their own.
@@ -458,13 +509,13 @@ The Home page does not receive real skill, contract or badge progress yet, and C
 - **Tools:** all 18 are animated and playtested in Studio. The controls and full list are in the [animations report](ClaudeCode/results/animations-report.md).
 - **Vehicles (planned):** driving with hands on the wheel, getting in and out, and every opening or moving part.
 - **Player (planned):** lifting, dragging, pushing and rolling logs, feeding the refinery, swimming, sitting and celebrating.
-- **Sound (designed, not wired up):** sounds for vehicles, chopping, the sawmill, selling, UI, world and music are listed in [SOUND_DESIGN.md](Studio/SOUND_DESIGN.md).
+- **Sound (picked, not wired up):** everything in the game gets a sound that is free to use in Roblox. The picks for the river, waterfall, vehicles, water on the side of the car, chopping, sawmill, UI, storms and music still need a listen. They are listed in [SOUND_DESIGN.md](Studio/SOUND_DESIGN.md).
 
 ## 16. Ideas waiting for a go-ahead
 
 These have been asked for or suggested, but nobody has said to start and the details are not settled.
 
-- **Fuller weather and lighting:** real sun and shadows, clouds, rain, snow, overcast skies and storms, with occasional hurricanes and tornadoes that knock down many trees. This would extend the storms in section 13.
+- **Fuller weather:** clouds, rain, snow, overcast skies and thunderstorms, on top of the hurricanes and tornadoes in section 13.
 - **Carrying limits:** players on foot can only lift smaller cut pieces. A vehicle with a claw can lift a whole felled tree onto a truck.
 - **Tipping trucks:** the back lifts so the logs slide out, with an animation and an on-screen button.
 - **Cover art:** Blender renders of the coolest vehicles for the game icon, thumbnails and the other gamepass covers.
@@ -473,6 +524,7 @@ These have been asked for or suggested, but nobody has said to start and the det
 
 - Where do the nails for the pallet building come from?
 - How much does each pallet pay, and how big is the full-ship bonus?
+- Can big trucks use the shallow crossings, or only small vehicles? They would let trucks skip the steel bridge.
 - Are "Drawbar Trailers" and "The Whetstone" the final shop names? What is the lamp shop called?
 
 ## 18. Art and modelling rules
@@ -518,7 +570,7 @@ Every name must be original to TimberWorks. Check new vehicle, tool and shop nam
 
 **Things to know**
 
-- Vehicle stats, prices and paint colours are all in `Studio/Vehicles/VehicleConfig.luau`.
+- Vehicle stats, upgrade prices and paint colours are all in `Studio/Vehicles/VehicleConfig.luau`. Its upgrade prices are out of date, so use the ones in [section 7](#7-loads-upgrades-and-paint).
 - Keep the model names `Fence` and `PowerLineFelled` when importing, because the drive-through script looks for them.
 - The drive-through script recognises `Log` and `Crate` cargo, but not pallets yet.
 - The contracts, skills and badges in `UIContent.luau` still say "crates" and need to say "pallets".
@@ -535,9 +587,9 @@ Assets/
   Tools/          18 tools, with their animations
   Vehicles/       vehicles, trailers and the cargo ship
   Buildings/      shops, refinery and port
-  Props/          pallet, lamps, boards, signs, fence and power lines
+  Props/          pallet, lamps, boards, signs, fence, power lines and plank bridge
   GamepassLogos/  gamepass artwork
-  reference/      style and layout references
+  reference/      style and layout references, with the rough map in map/
 Studio/
   Vehicles/       driving, upgrades and paint
   ToolAnimations/ tool animation scripts
